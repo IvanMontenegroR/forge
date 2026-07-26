@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, Check, Plus, Trophy, TrendingUp, Info, Trash2, Film, Timer, ChevronDown } from 'lucide-react'
@@ -7,7 +7,7 @@ import { useProfile, useProgramDays, useTodaySession, useSessions, useSessionSet
 import * as db from '../data/db'
 import { todayStr } from '../lib/dates'
 import { nextRotationDay } from '../lib/program'
-import { Card, Spinner, Stepper } from '../components/ui'
+import { Card, Ring, Spinner, Stepper } from '../components/ui'
 
 export default function Workout() {
   const navigate = useNavigate()
@@ -97,6 +97,21 @@ function ActiveSession({ session, dayPlan, profile, navigate }) {
   }, [sessionSets])
   const completedSets = (sessionSets || []).filter((s) => s.done && !s.is_warmup).length
 
+  // Progreso por ejercicio: cada bloque reporta si está completo y si superó la vez pasada.
+  const [progress, setProgress] = useState({})
+  const onProgress = useCallback((exId, data) => {
+    setProgress((p) => {
+      const cur = p[exId]
+      if (cur && cur.completed === data.completed && cur.beatPrev === data.beatPrev && cur.hasPrev === data.hasPrev) return p
+      return { ...p, [exId]: data }
+    })
+  }, [])
+  const progressVals = Object.values(progress)
+  const completedExercises = progressVals.filter((x) => x.completed).length
+  const ringPct = exercises.length ? completedExercises / exercises.length : 0
+  const superoY = progressVals.filter((x) => x.hasPrev).length // ejercicios con historial para comparar
+  const superoX = progressVals.filter((x) => x.beatPrev).length // en cuántos superaste
+
   async function finishSession() {
     setFinishing(true)
     try {
@@ -124,11 +139,26 @@ function ActiveSession({ session, dayPlan, profile, navigate }) {
         </div>
       )}
 
-      <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(3,1fr)', marginBottom: 16 }}>
-        <Card style={{ padding: 12 }}><Stat label="Series hechas" value={completedSets} /></Card>
-        <Card style={{ padding: 12 }}><Stat label="Volumen" value={Math.round(totalVolume)} suffix="kg" /></Card>
-        <Card style={{ padding: 12 }}><Stat label="Ejercicios" value={exercises.length} /></Card>
-      </div>
+      <Card style={{ marginBottom: 16 }}>
+        <div className="row gap-16" style={{ alignItems: 'center' }}>
+          <Ring progress={ringPct} size={68} stroke={7} color={ringPct >= 1 ? 'var(--success)' : 'var(--accent)'}>
+            <span className="num" style={{ fontSize: '0.95rem', fontWeight: 800 }}>{completedExercises}/{exercises.length}</span>
+          </Ring>
+          <div className="col grow" style={{ gap: 8 }}>
+            <strong style={{ fontSize: '1rem' }}>{ringPct >= 1 ? '¡Sesión completa! 🔥' : 'Cerrá la sesión'}</strong>
+            <div className="row gap-20">
+              <div className="col" style={{ gap: 0 }}>
+                <span className="num" style={{ fontSize: '1.2rem', fontWeight: 800, color: superoX > 0 ? 'var(--success)' : 'var(--text)' }}>{superoY ? `${superoX}/${superoY}` : '—'}</span>
+                <span className="faint" style={{ fontSize: '0.72rem' }}>Te superaste</span>
+              </div>
+              <div className="col" style={{ gap: 0 }}>
+                <span className="num" style={{ fontSize: '1.2rem', fontWeight: 800 }}>{completedSets}</span>
+                <span className="faint" style={{ fontSize: '0.72rem' }}>Series</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Card>
 
       {dayPlan?.notes && (
         <div className="pill info" style={{ width: '100%', justifyContent: 'flex-start', marginBottom: 12 }}>
@@ -150,6 +180,7 @@ function ActiveSession({ session, dayPlan, profile, navigate }) {
           onToggle={() => setOpenIdx((cur) => (cur === idx ? -1 : idx))}
           onSetDone={() => setRest(restFor(pde.exercise))}
           onCompleted={() => setOpenIdx((cur) => (cur === idx && idx + 1 < exercises.length ? idx + 1 : cur))}
+          onProgress={onProgress}
         />
       ))}
 
@@ -161,7 +192,7 @@ function ActiveSession({ session, dayPlan, profile, navigate }) {
         <div className="card center mt-16" style={{ borderColor: 'var(--success)' }}>
           <Trophy size={28} color="var(--gold)" />
           <strong className="mt-8" style={{ display: 'block' }}>Sesión completada</strong>
-          <p className="muted mt-8">Volumen total: {Math.round(totalVolume)} kg · {completedSets} series</p>
+          <p className="muted mt-8">{superoY ? `Te superaste en ${superoX}/${superoY} ejercicios · ` : ''}{completedSets} series</p>
           <button className="btn btn-ghost btn-block mt-16" onClick={() => navigate('/')}>Volver al inicio</button>
         </div>
       )}
@@ -169,16 +200,7 @@ function ActiveSession({ session, dayPlan, profile, navigate }) {
   )
 }
 
-function Stat({ value, label, suffix }) {
-  return (
-    <div className="stat">
-      <span className="v">{value}{suffix && <span style={{ fontSize: '0.6em', color: 'var(--text-faint)' }}> {suffix}</span>}</span>
-      <span className="l">{label}</span>
-    </div>
-  )
-}
-
-function ExerciseBlock({ pde, session, existing, setsLoaded, readOnly, index, total, expanded, onToggle, onSetDone, onCompleted }) {
+function ExerciseBlock({ pde, session, existing, setsLoaded, readOnly, index, total, expanded, onToggle, onSetDone, onCompleted, onProgress }) {
   const { user } = useAuth()
   const qc = useQueryClient()
   const ex = pde.exercise
@@ -260,6 +282,19 @@ function ExerciseBlock({ pde, session, existing, setsLoaded, readOnly, index, to
 
   const doneCount = rows.filter((r) => r.done).length
   const allDone = rows.length > 0 && doneCount === rows.length
+
+  // Reportar progreso al padre: completo (llegó a las series objetivo) y si superó
+  // la vez pasada (mejor e1RM de hoy > el de la sesión previa).
+  const e1rm = (w, r) => Number(w) * (1 + Number(r) / 30) // Epley
+  const completed = doneCount >= targetSets
+  const hasPrev = (prev?.sets?.length || 0) > 0
+  const curBest = rows.filter((r) => r.done).reduce((m, r) => Math.max(m, e1rm(r.weight, r.reps)), 0)
+  const prevBest = (prev?.sets || []).reduce((m, s) => Math.max(m, e1rm(s.weight_kg, s.reps)), 0)
+  const beatPrev = hasPrev && doneCount > 0 && curBest > prevBest + 0.01
+  useEffect(() => {
+    onProgress?.(pde.exercise_id, { completed, beatPrev, hasPrev })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [completed, beatPrev, hasPrev, pde.exercise_id])
 
   return (
     <Card>
