@@ -28,3 +28,7 @@ npm-debug.log*
 
 # misc
 .local/
+
+# claude code — config local por máquina (no commitear; puede contener tokens)
+.claude/settings.local.json
+.claude/launch.json
