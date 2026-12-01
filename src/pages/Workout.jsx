@@ -192,7 +192,7 @@ function ActiveSession({ session, dayPlan, profile, navigate }) {
         <div className="card center mt-16" style={{ borderColor: 'var(--success)' }}>
           <Trophy size={28} color="var(--gold)" />
           <strong className="mt-8" style={{ display: 'block' }}>Sesión completada</strong>
-          <p className="muted mt-8">{superoY ? `Te superaste en ${superoX}/${superoY} ejercicios · ` : ''}{completedSets} series</p>
+          <p className="muted mt-8">{superoY ? `Te superaste en ${superoX}/${superoY} ejercicios, ` : ''}{completedSets} series</p>
           <button className="btn btn-ghost btn-block mt-16" onClick={() => navigate('/')}>Volver al inicio</button>
         </div>
       )}
@@ -302,7 +302,7 @@ function ExerciseBlock({ pde, session, existing, setsLoaded, readOnly, index, to
         style={{ width: '100%', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}>
         <div className="col" style={{ gap: 2 }}>
           <span className="faint" style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-            Ejercicio {index + 1}/{total}{rows.length ? ` · ${doneCount}/${rows.length} series` : ''}
+            Ejercicio {index + 1}/{total}{rows.length ? `, ${doneCount}/${rows.length} series` : ''}
           </span>
           <strong>{ex?.name}</strong>
           <span className="faint" style={{ fontSize: '0.78rem' }}>

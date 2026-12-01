@@ -64,7 +64,7 @@ export default function Supplements() {
                 <span className="lead" style={{ width: 34, height: 34, opacity: 0.5 }}><Pill size={16} /></span>
                 <div className="grow">
                   <strong style={{ fontSize: '0.92rem' }}>{s.name}</strong>
-                  <span className="faint" style={{ display: 'block', fontSize: '0.78rem' }}>{s.dose} · {s.timing}</span>
+                  <span className="faint" style={{ display: 'block', fontSize: '0.78rem' }}>{[s.dose, s.timing].filter(Boolean).join(', ')}</span>
                 </div>
                 <button className="btn btn-ghost btn-sm" onClick={() => toggleActive(s)}><Power size={14} /> Activar</button>
               </div>
@@ -87,7 +87,7 @@ function SuppRow({ s, taken, onToggle, onLoading }) {
       <span className="lead" style={{ width: 34, height: 34, background: taken ? 'var(--success-soft)' : 'var(--surface-2)', color: taken ? 'var(--success)' : 'var(--text-muted)' }}><Pill size={16} /></span>
       <div className="grow">
         <strong style={{ fontSize: '0.95rem' }}>{s.name}</strong>
-        <span className="faint row gap-4" style={{ fontSize: '0.78rem' }}><Clock size={11} /> {s.dose} · {s.timing}</span>
+        <span className="faint row gap-4" style={{ fontSize: '0.78rem' }}><Clock size={11} /> {[s.dose, s.timing].filter(Boolean).join(', ')}</span>
         {s.loading_phase && <span className="pill warn" style={{ fontSize: '0.68rem', marginTop: 4 }}>Fase de carga</span>}
         {cutoffWarn && <span className="pill" style={{ color: 'var(--danger)', background: 'var(--danger-soft)', fontSize: '0.68rem', marginTop: 4 }}><AlertTriangle size={11} /> Pasó el horario límite ({s.cutoff_hour}h)</span>}
       </div>

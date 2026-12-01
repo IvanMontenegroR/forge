@@ -11,10 +11,10 @@ export function Spinner({ label }) {
   )
 }
 
-export function Empty({ icon = '·', title, children }) {
+export function Empty({ icon = '', title, children }) {
   return (
     <div className="empty">
-      <div className="ico" aria-hidden>{icon}</div>
+      {icon && <div className="ico" aria-hidden>{icon}</div>}
       {title && <strong>{title}</strong>}
       {children && <p className="mt-8" style={{ fontSize: '0.9rem' }}>{children}</p>}
     </div>

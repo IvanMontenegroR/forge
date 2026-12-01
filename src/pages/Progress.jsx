@@ -2,18 +2,17 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
-import { Trophy, Dumbbell, Beef, Flame, Check, AlertTriangle, ChevronLeft, ChevronRight, Pencil, X, Copy } from 'lucide-react'
+import { Trophy, Dumbbell, Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import * as db from '../data/db'
 import {
   useProfile, useProgramDays, useExerciseHistory, useSessions,
   useNutritionRange, qk,
 } from '../data/hooks'
-import {
-  weekStart, addDays, todayStr,
-  WEEKDAY_NAMES, prettyDate,
-} from '../lib/dates'
+import { weekStart, addDays, todayStr, WEEKDAY_NAMES } from '../lib/dates'
 import { Card, Spinner, Empty, Stat, ProgressBar } from '../components/ui'
+import { LogItem, WeekBars, WeekLegend } from '../components/nutrition'
+import { aggregateByDate, fmtNum } from '../lib/nutrition'
 
 export default function Progress() {
   const { data: profile } = useProfile()
@@ -25,9 +24,9 @@ export default function Progress() {
     <div className="page">
       <div className="page-head"><p className="eyebrow">Progreso</p><h1>Tu progreso</h1></div>
 
-      <div className="row" style={{ background: 'var(--bg-elev)', borderRadius: 12, padding: 4, marginBottom: 16 }}>
-        <button className={`btn btn-sm grow ${tab === 'nutricion' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setTab('nutricion')} style={{ border: 'none' }}><Beef size={15} /> Nutrición</button>
-        <button className={`btn btn-sm grow ${tab === 'entreno' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setTab('entreno')} style={{ border: 'none' }}><Dumbbell size={15} /> Entrenamiento</button>
+      <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'nutricion'} onClick={() => setTab('nutricion')}>Nutrición</button>
+        <button role="tab" aria-selected={tab === 'entreno'} onClick={() => setTab('entreno')}>Entrenamiento</button>
       </div>
 
       {tab === 'nutricion' ? <NutritionProgress profile={profile} /> : <TrainingProgress profile={profile} />}
@@ -36,29 +35,6 @@ export default function Progress() {
 }
 
 // ───────────────────────── Nutrición ─────────────────────────
-
-// Formatea con separador de miles (es: 12.600).
-const fmtNum = (n) => Math.round(Number(n) || 0).toLocaleString('es')
-
-// Color de la barra de calorías según cercanía al tope: azul → ámbar → rojo.
-function kcalVariant(value, max) {
-  const r = max ? value / max : 0
-  if (r > 1) return 'danger'
-  if (r >= 0.8) return 'warn'
-  return 'info'
-}
-
-function aggregateByDate(rows) {
-  const m = new Map()
-  for (const n of rows || []) {
-    const qty = Number(n.qty || 1)
-    const cur = m.get(n.date) || { kcal: 0, protein_g: 0 }
-    cur.kcal += Number(n.kcal || 0) * qty
-    cur.protein_g += Number(n.protein_g || 0) * qty
-    m.set(n.date, cur)
-  }
-  return m
-}
 
 function NutritionProgress({ profile }) {
   const { user } = useAuth()
@@ -70,25 +46,19 @@ function NutritionProgress({ profile }) {
 
   const [weekOff, setWeekOff] = useState(0)
   const [openDate, setOpenDate] = useState(null)
-  const [editing, setEditing] = useState(null) // { id, name, protein_g, kcal }
 
   function invalidateNut() {
     qc.invalidateQueries({ queryKey: ['nutrition'] })
     qc.invalidateQueries({ queryKey: ['nutritionRange'] })
     qc.invalidateQueries({ queryKey: qk.nutritionWeek(user.id, weekStart()) })
   }
-  async function saveEdit() {
-    if (!editing?.name) return
-    await db.updateNutrition(editing.id, {
-      name: editing.name,
-      protein_g: Number(editing.protein_g) || 0,
-      kcal: editing.kcal === '' || editing.kcal == null ? null : Number(editing.kcal),
-    })
-    setEditing(null); invalidateNut()
+  async function saveNut(id, patch) {
+    await db.updateNutrition(id, patch)
+    invalidateNut()
   }
   async function removeNut(id) {
     await db.deleteNutrition(id)
-    setEditing(null); invalidateNut()
+    invalidateNut()
   }
   async function duplicateNut(l) {
     await db.addNutrition(user.id, {
@@ -121,101 +91,93 @@ function NutritionProgress({ profile }) {
   const weekProt = days.reduce((s, d) => s + d.protein_g, 0)
   const weekKcalGoal = kcalGoal * 7
   const weekProtGoal = proteinGoal * 7
+  const kcalLeft = weekKcalGoal - weekKcal
 
-  const rangeLabel = `${prettyDate(from).split(',')[0].replace(/^\w/, (c) => c.toUpperCase())} ${from.slice(8)} – ${to.slice(8)}/${to.slice(5, 7)}`
+  const fmtDay = (d) => `${Number(d.slice(8))}/${Number(d.slice(5, 7))}`
+  const openDay = days.find((d) => d.date === openDate)
+  const openItems = openDay ? (weekRows || []).filter((r) => r.date === openDate) : []
 
   return (
     <>
       {/* Navegación de semana */}
       <div className="row between" style={{ marginBottom: 12 }}>
-        <button className="btn btn-ghost btn-icon btn-sm" onClick={() => setWeekOff((o) => o - 1)} aria-label="semana anterior"><ChevronLeft size={18} /></button>
-        <div className="center" style={{ flex: 1 }}>
-          <strong style={{ fontSize: '0.92rem' }}>{weekOff === 0 ? 'Esta semana' : weekOff === -1 ? 'Semana pasada' : rangeLabel}</strong>
-          <div className="faint" style={{ fontSize: '0.76rem' }}>{from.slice(8)}/{from.slice(5, 7)} – {to.slice(8)}/{to.slice(5, 7)}</div>
+        <button className="btn btn-ghost btn-icon btn-sm" onClick={() => { setWeekOff((o) => o - 1); setOpenDate(null) }} aria-label="semana anterior"><ChevronLeft size={18} /></button>
+        <div className="center grow">
+          <strong style={{ fontSize: '0.95rem' }}>{weekOff === 0 ? 'Esta semana' : weekOff === -1 ? 'Semana pasada' : `Semana del ${fmtDay(from)}`}</strong>
+          <div className="faint num" style={{ fontSize: '0.76rem' }}>{fmtDay(from)} al {fmtDay(to)}</div>
         </div>
-        <button className="btn btn-ghost btn-icon btn-sm" onClick={() => setWeekOff((o) => Math.min(0, o + 1))} disabled={weekOff >= 0} aria-label="semana siguiente"><ChevronRight size={18} /></button>
+        <button className="btn btn-ghost btn-icon btn-sm" onClick={() => { setWeekOff((o) => Math.min(0, o + 1)); setOpenDate(null) }} disabled={weekOff >= 0} aria-label="semana siguiente"><ChevronRight size={18} /></button>
       </div>
 
-      <Card title="Semana (lun–dom)" action={<button className="btn btn-sm btn-ghost" onClick={() => navigate('/nutrition')}>Registrar</button>}>
-        {isLoading ? <Spinner /> : (
-          <div className="col" style={{ gap: 14 }}>
-            {days.map((d) => {
-              const open = openDate === d.date
-              const items = open ? (weekRows || []).filter((r) => r.date === d.date) : []
-              return (
-                <div key={d.date}>
-                  <button
-                    className="row gap-12"
-                    onClick={() => setOpenDate(open ? null : d.date)}
-                    disabled={!d.hasData}
-                    style={{ width: '100%', background: 'transparent', border: 'none', padding: 0, textAlign: 'left', cursor: d.hasData ? 'pointer' : 'default', opacity: d.isFuture ? 0.45 : 1 }}
-                  >
-                    <div className="center" style={{ width: 38 }}>
-                      <strong style={{ fontSize: '0.9rem' }}>{WEEKDAY_NAMES[d.wd]}</strong>
-                      <div className="faint num" style={{ fontSize: '0.74rem' }}>{d.date.slice(8)}</div>
-                    </div>
-                    <div className="grow col" style={{ gap: 6 }}>
-                      <div className="row between" style={{ fontSize: '0.78rem' }}>
-                        <span className="row gap-4"><Flame size={12} color="var(--info)" /> {fmtNum(d.kcal)}/{fmtNum(kcalGoal)} {d.kcalOver && <AlertTriangle size={12} color="var(--warn)" />}</span>
-                        <span className="row gap-4"><Beef size={12} color="var(--danger)" /> {fmtNum(d.protein_g)}/{fmtNum(proteinGoal)}g {d.proteinReached && <Check size={13} color="var(--success)" />}</span>
-                      </div>
-                      <ProgressBar value={d.kcal} max={kcalGoal} variant={kcalVariant(d.kcal, kcalGoal)} />
-                      <ProgressBar value={d.protein_g} max={proteinGoal} variant={d.proteinReached ? 'success' : ''} />
-                    </div>
-                    <ChevronRight size={16} color="var(--text-faint)" style={{ transform: open ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s', opacity: d.hasData ? 1 : 0 }} />
-                  </button>
-                  {open && (
-                    <div className="col" style={{ paddingLeft: 50, marginTop: 6 }}>
-                      {items.length ? items.map((l) => (editing?.id === l.id ? (
-                        <div key={l.id} className="col gap-8" style={{ padding: '8px 0' }}>
-                          <input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} placeholder="Nombre" />
-                          <div className="row gap-8">
-                            <input className="input num grow" inputMode="decimal" value={editing.protein_g} onChange={(e) => setEditing({ ...editing, protein_g: e.target.value })} placeholder="g prot" />
-                            <input className="input num grow" inputMode="numeric" value={editing.kcal} onChange={(e) => setEditing({ ...editing, kcal: e.target.value })} placeholder="kcal" />
-                            <button className="btn btn-primary btn-icon" onClick={saveEdit} aria-label="guardar"><Check size={18} /></button>
-                            <button className="btn btn-ghost btn-icon" onClick={() => setEditing(null)} aria-label="cancelar"><X size={18} /></button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div key={l.id} className="list-row" style={{ padding: '8px 0' }}>
-                          <div className="grow">
-                            <strong style={{ fontSize: '0.9rem' }}>{l.name}{l.qty > 1 ? ` ×${l.qty}` : ''}</strong>
-                            <span className="faint num" style={{ display: 'block', fontSize: '0.78rem' }}>
-                              {fmtNum(l.protein_g * l.qty)} g proteína{l.kcal ? ` · ${fmtNum(l.kcal * l.qty)} kcal` : ''}
-                            </span>
-                          </div>
-                          <button className="btn btn-ghost btn-icon btn-sm" onClick={() => duplicateNut(l)} aria-label="duplicar"><Copy size={15} /></button>
-                          <button className="btn btn-ghost btn-icon btn-sm" onClick={() => setEditing({ id: l.id, name: l.name, protein_g: l.protein_g ?? '', kcal: l.kcal ?? '' })} aria-label="editar"><Pencil size={15} /></button>
-                          <button className="btn btn-ghost btn-icon btn-sm" onClick={() => removeNut(l.id)} aria-label="quitar"><X size={16} /></button>
-                        </div>
-                      ))) : <p className="faint" style={{ fontSize: '0.8rem', padding: '6px 0' }}>Nada registrado ese día.</p>}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
+      {/* Totales de la semana (no promedio): calorías a la izquierda, proteína a la derecha. */}
+      <Card>
+        <div className="row between" style={{ marginBottom: 16 }}>
+          <span className="label-caps">Totales de la semana</span>
+          <span className="faint num" style={{ fontSize: '0.78rem' }}>{logged.length} de 7 días</span>
+        </div>
+        <div className="macros compact">
+          <div className="macro">
+            <span className="label-caps"><i className="dot kcal" /> Calorías</span>
+            <div className={`big-num${kcalLeft < 0 ? ' danger' : ''}`}>{fmtNum(weekKcal)}</div>
+            <span className="macro-sub">de {fmtNum(weekKcalGoal)} kcal</span>
+            <ProgressBar value={weekKcal} max={weekKcalGoal} variant={kcalLeft < 0 ? 'danger' : 'kcal'} />
+            <span className="macro-foot">
+              {kcalLeft < 0 ? <><b>{fmtNum(-kcalLeft)}</b> sobre el techo</> : <><b>{fmtNum(kcalLeft)}</b> disponibles</>}
+            </span>
           </div>
+          <div className="macro">
+            <span className="label-caps"><i className="dot prot" /> Proteína</span>
+            <div className={`big-num${weekProt >= weekProtGoal ? ' success' : ''}`}>{fmtNum(weekProt)}<small>g</small></div>
+            <span className="macro-sub">de {fmtNum(weekProtGoal)} g</span>
+            <ProgressBar value={weekProt} max={weekProtGoal} variant={weekProt >= weekProtGoal ? 'success' : 'prot'} />
+            <span className="macro-foot"><b>{logged.filter((d) => d.proteinReached).length}</b> de {logged.length} días cumplida</span>
+          </div>
+        </div>
+        {/* Solo semanas pasadas: promedio por día registrado. */}
+        {weekOff < 0 && logged.length > 0 && (
+          <>
+            <div className="divider" />
+            <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(2,1fr)' }}>
+              <Stat label="Promedio de kcal por día" value={fmtNum(weekKcal / logged.length)} color={weekKcal / logged.length > kcalGoal ? 'var(--danger)' : undefined} />
+              <Stat label="Promedio de proteína por día" value={fmtNum(weekProt / logged.length)} suffix="g" />
+            </div>
+          </>
         )}
       </Card>
 
-      {/* Totales de la semana (no promedio). Calorías a la izquierda/arriba, proteína a la derecha/abajo. */}
-      <Card title="Totales de la semana">
-        <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(2,1fr)' }}>
-          <Stat label="Calorías totales" value={fmtNum(weekKcal)} suffix={`/ ${fmtNum(weekKcalGoal)}`} color={weekKcal > weekKcalGoal ? 'var(--warn)' : 'var(--text)'} />
-          <Stat label="Proteína total" value={fmtNum(weekProt)} suffix={`/ ${fmtNum(weekProtGoal)} g`} color={weekProt >= weekProtGoal ? 'var(--success)' : 'var(--text)'} />
+      <Card>
+        <div className="row between" style={{ marginBottom: 22 }}>
+          <span className="label-caps">Día por día</span>
+          <button className="link-btn" onClick={() => navigate('/nutrition')}><Plus size={14} /> Registrar</button>
         </div>
-        <div className="col gap-8 mt-12">
-          <ProgressBar value={weekKcal} max={weekKcalGoal} variant={kcalVariant(weekKcal, weekKcalGoal)} />
-          <ProgressBar value={weekProt} max={weekProtGoal} variant={weekProt >= weekProtGoal ? 'success' : ''} />
-        </div>
-        {/* Solo semanas pasadas: promedio por día. */}
-        {weekOff < 0 && logged.length > 0 && (
-          <div className="stat-grid mt-12" style={{ gridTemplateColumns: 'repeat(2,1fr)' }}>
-            <span className="faint" style={{ fontSize: '0.8rem' }}>Prom. <span className="num">{fmtNum(weekKcal / logged.length)}</span> kcal/día</span>
-            <span className="faint" style={{ fontSize: '0.8rem' }}>Prom. <span className="num">{fmtNum(weekProt / logged.length)}</span> g/día</span>
-          </div>
+        {isLoading ? <Spinner /> : (
+          <>
+            <WeekBars days={days} kcalGoal={kcalGoal} proteinGoal={proteinGoal} today={today} selected={openDate}
+              onSelect={(d) => setOpenDate(openDate === d.date ? null : d.date)} />
+            <div className="divider" />
+            {openDay ? (
+              <>
+                <div className="row between">
+                  <strong>{WEEKDAY_NAMES[openDay.wd]} {fmtDay(openDay.date)}</strong>
+                  <span className="num" style={{ fontSize: '0.86rem', fontWeight: 600 }}>
+                    <span style={{ color: openDay.kcalOver ? 'var(--danger)' : 'var(--text)' }}>{fmtNum(openDay.kcal)} kcal</span>
+                    <span style={{ color: 'var(--prot)', marginLeft: 10 }}>{fmtNum(openDay.protein_g)} g prot{openDay.proteinReached ? <Check size={13} style={{ marginLeft: 3, verticalAlign: '-2px' }} /> : null}</span>
+                  </span>
+                </div>
+                <div className="mt-8">
+                  {openItems.length
+                    ? openItems.map((l) => <LogItem key={l.id} log={l} onSave={saveNut} onDuplicate={duplicateNut} onRemove={removeNut} />)
+                    : <p className="faint" style={{ fontSize: '0.84rem', padding: '8px 0' }}>Nada registrado ese día.</p>}
+                </div>
+              </>
+            ) : (
+              <>
+                <WeekLegend />
+                <p className="faint mt-12" style={{ fontSize: '0.8rem' }}>Tocá un día para ver y editar lo que comiste.</p>
+              </>
+            )}
+          </>
         )}
-        <p className="faint center mt-12" style={{ fontSize: '0.78rem' }}>{logged.length} de 7 días registrados</p>
       </Card>
     </>
   )

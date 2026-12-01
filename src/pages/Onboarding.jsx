@@ -141,7 +141,7 @@ export default function Onboarding() {
           </div>
           {sug && (
             <div className="row between mt-8" style={{ fontSize: '0.78rem' }}>
-              <span className="faint">Sugerido: mantenimiento ~{sug.maint} · objetivo ~{sug.target}</span>
+              <span className="faint">Sugerido: mantenimiento ~{sug.maint}, objetivo ~{sug.target}</span>
               <button className="btn btn-ghost btn-sm" style={{ border: 'none', color: 'var(--accent)' }} onClick={() => setTargetKcal(String(sug.target))}>Usar</button>
             </div>
           )}

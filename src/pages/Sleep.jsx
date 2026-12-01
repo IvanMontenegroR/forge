@@ -27,7 +27,7 @@ export default function Sleep() {
 
   return (
     <div className="page">
-      <div className="page-head"><p className="eyebrow">Sueño · área de foco</p><h1>¿Cómo dormiste?</h1></div>
+      <div className="page-head"><p className="eyebrow">Sueño, tu área de foco</p><h1>¿Cómo dormiste?</h1></div>
 
       <Card>
         <div className="field">

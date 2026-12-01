@@ -55,7 +55,7 @@ export default function Cardio() {
       <StepsSync token={profile.steps_token} />
 
       <Card title="HIIT en caminadora">
-        <p className="muted" style={{ fontSize: '0.86rem' }}>Meta: {profile.hiit_per_week || 2}/semana · esta semana: {hiitThisWeek}</p>
+        <p className="muted" style={{ fontSize: '0.86rem' }}>Meta: {profile.hiit_per_week || 2}/semana, esta semana: {hiitThisWeek}</p>
         <p className="faint" style={{ fontSize: '0.8rem', marginTop: 4 }}>Intervalos 1 min fuerte (8 km/h) / 1–2 min caminando, 15–20 min.</p>
         <div className="row gap-8 mt-12">
           <div className="col grow" style={{ gap: 4 }}>

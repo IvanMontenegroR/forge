@@ -1,12 +1,16 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { Plus, X, Beef, Check, Camera, Flame, Sparkles, AlertCircle, Pencil, Copy } from 'lucide-react'
+import { Plus, X, Check, Camera, Sparkles, AlertCircle, SlidersHorizontal } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { useProfile, useUserFoods, useNutritionByDate, qk } from '../data/hooks'
+import { useToast } from '../context/ToastContext'
+import { useProfile, useUserFoods, useNutritionByDate, useNutritionRange, qk } from '../data/hooks'
 import { supabase, MEAL_FUNCTION } from '../lib/supabase'
 import * as db from '../data/db'
 import { todayStr, weekStart, addDays, WEEKDAY_NAMES, prettyDate } from '../lib/dates'
-import { Card, Ring, Spinner } from '../components/ui'
+import { Card, Spinner } from '../components/ui'
+import { DayMacros, LogItem } from '../components/nutrition'
+import { aggregateByDate, dayStatus, fmtNum, sumLogs } from '../lib/nutrition'
 
 const MEAL_MODELS = [
   { id: 'claude-opus-4-8', label: 'Opus 4.8 (más preciso)' },
@@ -41,13 +45,21 @@ function fileToResizedBase64(file, maxSide = 1280, quality = 0.8) {
 export default function Nutrition() {
   const { user } = useAuth()
   const qc = useQueryClient()
+  const toast = useToast()
+  const [params] = useSearchParams()
   const { data: profile } = useProfile()
   const { data: foods } = useUserFoods()
-  const [logDate, setLogDate] = useState(todayStr())
+  const today = todayStr()
+  const from = weekStart()
+  // Se puede llegar con ?date=YYYY-MM-DD (un día de la semana actual) desde Hoy.
+  const [logDate, setLogDate] = useState(() => {
+    const d = params.get('date')
+    return d && d >= from && d <= addDays(from, 6) && d <= today ? d : today
+  })
   const { data: logs } = useNutritionByDate(logDate)
-  const [custom, setCustom] = useState({ name: '', protein_g: '', kcal: '', qty: 1 })
+  const { data: weekRows } = useNutritionRange(from, addDays(from, 6))
+  const [custom, setCustom] = useState({ name: '', protein_g: '', kcal: '' })
   const [showCustom, setShowCustom] = useState(false)
-  const [editing, setEditing] = useState(null) // { id, name, protein_g, kcal }
   const fileRef = useRef(null)
   const [photoFiles, setPhotoFiles] = useState([])
   const [photoNote, setPhotoNote] = useState('')
@@ -56,21 +68,19 @@ export default function Nutrition() {
   const [review, setReview] = useState(null) // { items:[{name,kcal,protein_g}] }
   const [photoModel, setPhotoModel] = useState(localStorage.getItem(MEAL_MODEL_KEY) || MEAL_MODELS[0].id)
 
+  const byDay = useMemo(() => aggregateByDate(weekRows), [weekRows])
+
   if (!profile) return <div className="page"><Spinner /></div>
 
   const goal = profile.protein_goal_g || 145
-  const total = (logs || []).reduce((s, n) => s + Number(n.protein_g) * Number(n.qty || 1), 0)
-  const pct = Math.min(1, total / goal)
-  const reached = total >= goal
-
   const kcalGoal = profile.target_kcal || 2050
-  const kcalTotal = (logs || []).reduce((s, n) => s + Number(n.kcal || 0) * Number(n.qty || 1), 0)
-  const kcalPct = Math.min(1, kcalTotal / kcalGoal)
-  const kcalOver = kcalTotal > kcalGoal
+  const { kcal: kcalTotal, protein: total } = sumLogs(logs)
+  const status = dayStatus({ kcal: kcalTotal, kcalGoal, protein: total, proteinGoal: goal, hasData: (logs || []).length > 0, isPast: logDate < today })
 
   // Días de la semana actual (lun–dom) para elegir a qué día se registra.
-  const weekDays = Array.from({ length: 7 }, (_, i) => ({ date: addDays(weekStart(), i), wd: i + 1 }))
-  const dayTitle = logDate === todayStr() ? 'Hoy' : prettyDate(logDate).replace(/^\w/, (c) => c.toUpperCase())
+  const weekDays = Array.from({ length: 7 }, (_, i) => ({ date: addDays(from, i), wd: i + 1 }))
+  const isToday = logDate === today
+  const dayTitle = isToday ? 'Hoy' : prettyDate(logDate).replace(/^\w/, (c) => c.toUpperCase())
 
   function invalidate() {
     qc.invalidateQueries({ queryKey: qk.nutrition(user.id, logDate) })
@@ -79,32 +89,34 @@ export default function Nutrition() {
   }
 
   async function add(food, qty = 1) {
-    await db.addNutrition(user.id, {
+    const row = await db.addNutrition(user.id, {
       food_id: food.id || null, name: food.name,
       protein_g: Number(food.protein_g) || 0, kcal: food.kcal ? Number(food.kcal) : null, qty,
       date: logDate,
     })
     invalidate()
+    return row
   }
 
-  async function saveEdit() {
-    if (!editing?.name) return
-    await db.updateNutrition(editing.id, {
-      name: editing.name,
-      protein_g: Number(editing.protein_g) || 0,
-      kcal: editing.kcal === '' || editing.kcal == null ? null : Number(editing.kcal),
+  // Alta de un toque con opción de deshacer.
+  async function quickAdd(food) {
+    const row = await add(food)
+    toast.toast({
+      type: 'success', title: `${food.name} agregado`, ttl: 5000,
+      body: `${fmtNum(food.kcal)} kcal, ${fmtNum(food.protein_g)} g de proteína`,
+      action: { label: 'Deshacer', onClick: async () => { await db.deleteNutrition(row.id); invalidate() } },
     })
-    setEditing(null)
+  }
+
+  async function saveLog(id, patch) {
+    await db.updateNutrition(id, patch)
     invalidate()
   }
 
   async function addCustom() {
     if (!custom.name) return
-    await add(
-      { name: custom.name, protein_g: custom.protein_g || 0, kcal: custom.kcal || null },
-      Number(custom.qty) || 1,
-    )
-    setCustom({ name: '', protein_g: '', kcal: '', qty: 1 })
+    await quickAdd({ name: custom.name, protein_g: custom.protein_g || 0, kcal: custom.kcal || null })
+    setCustom({ name: '', protein_g: '', kcal: '' })
     setShowCustom(false)
   }
 
@@ -167,8 +179,9 @@ export default function Nutrition() {
       if (mode === 'save') {
         for (const it of allItems) await add(it)
         resetMealInputs()
+        toast.success(`${allItems.length} ${allItems.length === 1 ? 'comida guardada' : 'comidas guardadas'}`)
       } else {
-        setReview({ items: allItems, note: notes.join(' · ') })
+        setReview({ items: allItems, note: notes.join(' ') })
       }
       if (failed && files.length) setPhotoErr(`${failed} de ${files.length} foto(s) no se pudieron analizar; el resto sí.`)
     } catch (err) {
@@ -199,177 +212,138 @@ export default function Nutrition() {
 
   return (
     <div className="page">
-      <div className="page-head"><p className="eyebrow">Nutrición</p><h1>{dayTitle}</h1></div>
+      <div className="page-head"><p className="eyebrow">Registrar comida</p><h1>{dayTitle}</h1></div>
 
-      {/* Selector de día (semana lun–dom) — se registra en el día elegido */}
-      <div className="row gap-4" style={{ marginBottom: 14 }}>
+      {/* Selector de día (semana lun–dom): se registra en el día elegido */}
+      <div className="daystrip">
         {weekDays.map((d) => {
-          const sel = d.date === logDate
-          const isToday = d.date === todayStr()
+          const agg = byDay.get(d.date)
           return (
-            <button key={d.date} onClick={() => { setLogDate(d.date); setEditing(null) }}
-              style={{ flex: '1 0 0', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '7px 2px', borderRadius: 10, cursor: 'pointer',
-                background: sel ? 'var(--accent-soft)' : 'var(--surface-2)',
-                border: `1px solid ${sel ? 'var(--accent)' : 'transparent'}`,
-                color: sel ? 'var(--accent)' : 'var(--text)' }}>
-              <span style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.03em' }}>{WEEKDAY_NAMES[d.wd]}</span>
-              <span className="num" style={{ fontSize: '0.95rem', fontWeight: 800 }}>{d.date.slice(8)}</span>
-              <span style={{ width: 4, height: 4, borderRadius: 999, background: isToday ? (sel ? 'var(--accent)' : 'var(--text-faint)') : 'transparent' }} />
+            <button key={d.date} aria-pressed={d.date === logDate} onClick={() => setLogDate(d.date)}
+              aria-label={`${WEEKDAY_NAMES[d.wd]} ${d.date.slice(8)}${d.date === today ? ', hoy' : ''}`}>
+              <span className="wd">{d.date === today ? 'Hoy' : WEEKDAY_NAMES[d.wd]}</span>
+              <span className="dn">{Number(d.date.slice(8))}</span>
+              <span className={`st ${agg ? (agg.kcal > kcalGoal ? 'over' : 'ok') : ''}`} />
             </button>
           )
         })}
       </div>
 
       <Card>
-        <div className="row gap-16">
-          <Ring progress={pct} size={88} stroke={9} color={reached ? 'var(--success)' : 'var(--danger)'}>
-            <span style={{ fontSize: 17 }}>{Math.round(pct * 100)}%</span>
-          </Ring>
-          <div className="col grow" style={{ gap: 4 }}>
-            <span className="faint" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Proteína</span>
-            <div className="num" style={{ fontSize: '2rem', fontWeight: 800 }}>{Math.round(total)}<span className="faint" style={{ fontSize: '1rem' }}> / {goal} g</span></div>
-            {reached
-              ? <span className="pill success"><Check size={14} /> Meta cumplida</span>
-              : <span className="muted" style={{ fontSize: '0.86rem' }}>Faltan {Math.max(0, Math.round(goal - total))} g · cerralos con whey</span>}
-          </div>
+        <div className="row between" style={{ marginBottom: 16 }}>
+          <span className="label-caps">{isToday ? 'Hoy' : 'Resumen del día'}</span>
+          <span className={`pill ${status.tone}`}>{status.label}</span>
         </div>
+        <DayMacros kcal={kcalTotal} kcalGoal={kcalGoal} protein={total} proteinGoal={goal} compact />
       </Card>
 
-      <Card>
-        <div className="row gap-16">
-          <Ring progress={kcalPct} size={88} stroke={9} color={kcalOver ? 'var(--warn)' : 'var(--info)'}>
-            <Flame size={26} />
-          </Ring>
-          <div className="col grow" style={{ gap: 4 }}>
-            <span className="faint" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Calorías</span>
-            <div className="num" style={{ fontSize: '2rem', fontWeight: 800 }}>{Math.round(kcalTotal)}<span className="faint" style={{ fontSize: '1rem' }}> / {kcalGoal} kcal</span></div>
-            {kcalOver
-              ? <span className="pill warn" style={{ width: 'fit-content' }}>Pasaste por {Math.round(kcalTotal - kcalGoal)} kcal</span>
-              : <span className="muted" style={{ fontSize: '0.86rem' }}>Quedan {Math.max(0, Math.round(kcalGoal - kcalTotal))} kcal</span>}
-          </div>
-        </div>
-      </Card>
-
-      <Card title="Comida por foto o descripción">
-        <p className="muted" style={{ fontSize: '0.86rem' }}>
-          Sacá o subí una o varias fotos, escribí una descripción, o ambas para que se complementen. Cada plato queda como un solo item.
-        </p>
-
-        <button className="btn btn-ghost btn-block mt-12" onClick={() => fileRef.current?.click()} disabled={photoBusy}>
-          <Camera size={16} /> {photoFiles.length ? `${photoFiles.length} foto${photoFiles.length > 1 ? 's' : ''} · cambiar` : 'Sacar o subir foto(s)'}
-        </button>
-        {photoFiles.length > 0 && (
-          <button className="btn btn-sm btn-block mt-8" style={{ color: 'var(--danger)', background: 'transparent', border: 'none' }} onClick={() => setPhotoFiles([])}>
-            <X size={14} /> Quitar fotos
+      <Card title="Agregar rápido">
+        <div className="food-grid">
+          {(foods || []).map((f) => (
+            <button key={f.id} className="food-tile" onClick={() => quickAdd(f)} title={f.serving || ''}>
+              <span className="name">{f.name}</span>
+              <span className="meta">
+                <span className="g">{Number(f.protein_g) > 0 ? `+${fmtNum(f.protein_g)} g` : ''}</span>
+                <span className="k">{f.kcal != null ? `${fmtNum(f.kcal)} kcal` : ''}</span>
+              </span>
+            </button>
+          ))}
+          <button className="food-tile dashed" onClick={() => setShowCustom((v) => !v)} aria-expanded={showCustom}>
+            <Plus size={16} /> Otro
           </button>
+        </div>
+        {showCustom && (
+          <div className="col gap-8 mt-12">
+            <input className="input" placeholder="Nombre" aria-label="Nombre" value={custom.name} onChange={(e) => setCustom({ ...custom, name: e.target.value })} />
+            <div className="row gap-8">
+              <input className="input num grow" placeholder="kcal" aria-label="kcal" inputMode="numeric" value={custom.kcal} onChange={(e) => setCustom({ ...custom, kcal: e.target.value })} />
+              <input className="input num grow" placeholder="g prot" aria-label="gramos de proteína" inputMode="decimal" value={custom.protein_g} onChange={(e) => setCustom({ ...custom, protein_g: e.target.value })} />
+              <button className="btn btn-primary btn-icon" onClick={addCustom} aria-label="agregar"><Check size={18} /></button>
+            </div>
+          </div>
         )}
+      </Card>
 
-        <textarea className="input mt-12" rows={2} placeholder="Descripción (opcional): ej. milanesa con puré + 1 vaso de coca"
+      <Card title="Foto o descripción">
+        <textarea className="input" rows={2} placeholder="Ej: milanesa con puré y un vaso de coca" aria-label="Descripción de la comida"
           value={photoNote} onChange={(e) => setPhotoNote(e.target.value)} />
 
-        <div className="field mt-12" style={{ marginBottom: 0 }}>
-          <label htmlFor="meal-model" style={{ fontSize: '0.78rem' }}>Modelo de análisis</label>
-          <select id="meal-model" className="select input" value={photoModel}
+        <div className="row gap-8 mt-12">
+          <button className="btn btn-ghost" onClick={() => fileRef.current?.click()} disabled={photoBusy}>
+            <Camera size={16} /> {photoFiles.length ? `${photoFiles.length} foto${photoFiles.length > 1 ? 's' : ''}` : 'Fotos'}
+          </button>
+          {photoFiles.length > 0 && (
+            <button className="btn btn-ghost btn-icon" onClick={() => setPhotoFiles([])} aria-label="quitar fotos"><X size={16} /></button>
+          )}
+          <button className="btn btn-light grow" onClick={() => analyzeMeal('review')} disabled={photoBusy}>
+            <Sparkles size={16} /> Analizar
+          </button>
+        </div>
+        <button className="link-btn mt-12" onClick={() => analyzeMeal('save')} disabled={photoBusy}>
+          <Check size={14} /> Analizar y guardar sin revisar
+        </button>
+
+        <details className="opts mt-8">
+          <summary><SlidersHorizontal size={13} /> Modelo: {MEAL_MODELS.find((m) => m.id === photoModel)?.label || photoModel}</summary>
+          <select className="select input mt-8" aria-label="Modelo de análisis" value={photoModel}
             onChange={(e) => { setPhotoModel(e.target.value); localStorage.setItem(MEAL_MODEL_KEY, e.target.value) }}>
             {MEAL_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
           </select>
-        </div>
-
-        <div className="row gap-8 mt-12">
-          <button className="btn btn-primary grow" onClick={() => analyzeMeal('review')} disabled={photoBusy}>
-            <Sparkles size={16} /> Analizar y revisar
-          </button>
-          <button className="btn btn-ghost grow" onClick={() => analyzeMeal('save')} disabled={photoBusy}>
-            <Check size={16} /> Analizar y guardar
-          </button>
-        </div>
+        </details>
 
         <input ref={fileRef} type="file" accept="image/*" multiple onChange={onFilesSelected} style={{ display: 'none' }} />
         {photoBusy && <div className="mt-12"><Spinner label="Analizando…" /></div>}
         {photoErr && (
-          <div className="pill" style={{ color: 'var(--danger)', background: 'var(--danger-soft)', width: '100%', justifyContent: 'flex-start', marginTop: 12 }}>
-            <AlertCircle size={14} /> {photoErr}
+          <div className="pill danger" style={{ width: '100%', justifyContent: 'flex-start', marginTop: 12, borderRadius: 12, padding: '8px 12px' }}>
+            <AlertCircle size={14} style={{ flexShrink: 0 }} /> {photoErr}
           </div>
         )}
       </Card>
 
       {review && (
         <Card title="Revisar estimación" action={<button className="btn btn-ghost btn-icon btn-sm" onClick={() => setReview(null)} aria-label="cerrar"><X size={16} /></button>}>
-          <p className="faint" style={{ fontSize: '0.78rem', marginBottom: 10 }}>Estimación aproximada — ajustá lo que haga falta antes de guardar.</p>
-          <div className="col">
+          <p className="faint" style={{ fontSize: '0.8rem', marginBottom: 10 }}>Es una estimación. Ajustá lo que haga falta antes de guardar.</p>
+          <div className="col gap-8">
             {review.items.map((it, i) => (
-              <div key={i} className="row gap-8" style={{ alignItems: 'center' }}>
-                <input className="input grow" value={it.name} onChange={(e) => editItem(i, { name: e.target.value })} />
-                <input className="input num" style={{ width: 76 }} inputMode="numeric" value={it.kcal} onChange={(e) => editItem(i, { kcal: e.target.value })} title="kcal" />
-                <input className="input num" style={{ width: 56 }} inputMode="numeric" value={it.protein_g} onChange={(e) => editItem(i, { protein_g: e.target.value })} title="g proteína" />
-                <button className="btn btn-ghost btn-icon btn-sm" onClick={() => removeItem(i)} aria-label="quitar"><X size={15} /></button>
+              <div key={i} className="col gap-8" style={{ paddingBottom: 8, borderBottom: '1px solid var(--border)' }}>
+                <div className="row gap-8">
+                  <input className="input grow" value={it.name} aria-label="Nombre" onChange={(e) => editItem(i, { name: e.target.value })} />
+                  <button className="btn btn-ghost btn-icon" onClick={() => removeItem(i)} aria-label="quitar"><X size={16} /></button>
+                </div>
+                <div className="row gap-8">
+                  <label className="row gap-6 grow faint" style={{ fontSize: '0.8rem' }}>
+                    <input className="input num" inputMode="numeric" value={it.kcal} onChange={(e) => editItem(i, { kcal: e.target.value })} /> <span style={{ whiteSpace: 'nowrap' }}>kcal</span>
+                  </label>
+                  <label className="row gap-6 grow faint" style={{ fontSize: '0.8rem' }}>
+                    <input className="input num" inputMode="numeric" value={it.protein_g} onChange={(e) => editItem(i, { protein_g: e.target.value })} /> <span style={{ whiteSpace: 'nowrap' }}>g prot</span>
+                  </label>
+                </div>
               </div>
             ))}
           </div>
-          <div className="faint num mt-12" style={{ fontSize: '0.82rem' }}>Total: {Math.round(reviewKcal)} kcal · {Math.round(reviewProt)} g proteína</div>
+          {review.note && <p className="faint mt-12" style={{ fontSize: '0.78rem' }}>{review.note}</p>}
+          <div className="row between mt-12">
+            <span className="label-caps">Total</span>
+            <span className="num" style={{ fontWeight: 600 }}>{fmtNum(reviewKcal)} kcal <span style={{ color: 'var(--prot)', marginLeft: 8 }}>{fmtNum(reviewProt)} g prot</span></span>
+          </div>
           <button className="btn btn-primary btn-block btn-lg mt-12" onClick={saveReview} disabled={!review.items.length}>
-            <Check size={18} /> Guardar {review.items.length} {review.items.length === 1 ? 'item' : 'items'}
+            <Check size={18} /> Guardar {review.items.length} {review.items.length === 1 ? 'comida' : 'comidas'}
           </button>
         </Card>
       )}
 
-      <Card title="Quick-add">
-        <div className="row wrap gap-8">
-          {(foods || []).map((f) => (
-            <button key={f.id} className="chip chip-food" onClick={() => add(f)} title={f.serving || ''}>
-              <Beef size={14} style={{ flexShrink: 0 }} />
-              <span className="chip-food-name">{f.name}</span>
-              {(Number(f.protein_g) > 0 || Number(f.kcal) > 0) && (
-                <span className="faint num chip-food-macro">
-                  {Number(f.protein_g) > 0 ? `+${f.protein_g}g` : ''}{Number(f.protein_g) > 0 && f.kcal ? ' · ' : ''}{f.kcal ? `${f.kcal} kcal` : ''}
-                </span>
-              )}
-            </button>
-          ))}
-          <button className="chip" onClick={() => setShowCustom((v) => !v)}><Plus size={14} /> Otro</button>
+      <Card>
+        <div className="row between" style={{ marginBottom: 4 }}>
+          <span className="label-caps">{isToday ? 'Comidas de hoy' : 'Comidas del día'}</span>
+          <span className="faint num" style={{ fontSize: '0.78rem' }}>{logs?.length || 0} {logs?.length === 1 ? 'registro' : 'registros'}</span>
         </div>
-        {showCustom && (
-          <div className="row gap-8 mt-12">
-            <input className="input grow" placeholder="Nombre" value={custom.name} onChange={(e) => setCustom({ ...custom, name: e.target.value })} />
-            <input className="input num" style={{ width: 78 }} placeholder="g prot" inputMode="decimal" value={custom.protein_g} onChange={(e) => setCustom({ ...custom, protein_g: e.target.value })} />
-            <input className="input num" style={{ width: 78 }} placeholder="kcal" inputMode="numeric" value={custom.kcal} onChange={(e) => setCustom({ ...custom, kcal: e.target.value })} />
-            <button className="btn btn-primary btn-icon" onClick={addCustom}><Check size={18} /></button>
-          </div>
-        )}
-      </Card>
-
-      <Card title={`${dayTitle} (${logs?.length || 0})`}>
         {logs?.length ? (
-          <div className="col">
-            {logs.map((l) => (editing?.id === l.id ? (
-              <div key={l.id} className="col gap-8" style={{ padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
-                <input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} placeholder="Nombre" />
-                <div className="row gap-8">
-                  <input className="input num grow" inputMode="decimal" value={editing.protein_g} onChange={(e) => setEditing({ ...editing, protein_g: e.target.value })} placeholder="g prot" />
-                  <input className="input num grow" inputMode="numeric" value={editing.kcal} onChange={(e) => setEditing({ ...editing, kcal: e.target.value })} placeholder="kcal" />
-                  <button className="btn btn-primary btn-icon" onClick={saveEdit} aria-label="guardar"><Check size={18} /></button>
-                  <button className="btn btn-ghost btn-icon" onClick={() => setEditing(null)} aria-label="cancelar"><X size={18} /></button>
-                </div>
-              </div>
-            ) : (
-              <div key={l.id} className="list-row">
-                <div className="grow">
-                  <strong style={{ fontSize: '0.95rem' }}>{l.name}{l.qty > 1 ? ` ×${l.qty}` : ''}</strong>
-                  <span className="faint num" style={{ display: 'block', fontSize: '0.8rem' }}>
-                    {Math.round(l.protein_g * l.qty)} g proteína{l.kcal ? ` · ${Math.round(l.kcal * l.qty)} kcal` : ''}
-                  </span>
-                </div>
-                <button className="btn btn-ghost btn-icon btn-sm" onClick={() => duplicate(l)} aria-label="duplicar"><Copy size={15} /></button>
-                <button className="btn btn-ghost btn-icon btn-sm" onClick={() => setEditing({ id: l.id, name: l.name, protein_g: l.protein_g ?? '', kcal: l.kcal ?? '' })} aria-label="editar"><Pencil size={15} /></button>
-                <button className="btn btn-ghost btn-icon btn-sm" onClick={() => remove(l.id)} aria-label="quitar"><X size={16} /></button>
-              </div>
-            )))}
-          </div>
-        ) : <p className="faint center" style={{ padding: '12px 0' }}>Nada registrado {logDate === todayStr() ? 'todavía' : 'ese día'}.</p>}
+          logs.map((l) => <LogItem key={l.id} log={l} onSave={saveLog} onDuplicate={duplicate} onRemove={remove} />)
+        ) : <p className="faint center" style={{ padding: '18px 0 8px' }}>Nada registrado {isToday ? 'todavía' : 'ese día'}.</p>}
       </Card>
 
-      <p className="faint center mt-16" style={{ fontSize: '0.8rem' }}>
-        Protein-first. Objetivo ~{kcalGoal} kcal · meta {goal} g de proteína. Las estimaciones por foto son aproximadas.
+      <p className="faint center mt-16" style={{ fontSize: '0.78rem' }}>
+        Techo de {fmtNum(kcalGoal)} kcal y meta de {goal} g de proteína. Las estimaciones por foto son aproximadas.
       </p>
     </div>
   )

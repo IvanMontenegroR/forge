@@ -46,6 +46,11 @@ export function ToastProvider({ children }) {
                 <strong style={{ fontSize: '0.92rem' }}>{t.title}</strong>
                 {t.body && <span className="muted" style={{ fontSize: '0.82rem' }}>{t.body}</span>}
               </div>
+              {t.action && (
+                <button className="btn btn-ghost btn-sm toast-action" onClick={(e) => { e.stopPropagation(); t.action.onClick(); remove(t.id) }}>
+                  {t.action.label}
+                </button>
+              )}
             </div>
           )
         })}

@@ -155,7 +155,7 @@ function FoodEditor({ foods, userId, qc }) {
       <div className="col">
         {(foods || []).map((food) => (
           <div key={food.id} className="list-row">
-            <span className="grow"><strong style={{ fontSize: '0.9rem' }}>{food.name}</strong> <span className="faint num">{food.protein_g}g{food.kcal ? ` · ${food.kcal} kcal` : ''}{food.serving ? ` · ${food.serving}` : ''}</span></span>
+            <span className="grow"><strong style={{ fontSize: '0.9rem' }}>{food.name}</strong> <span className="faint num">{food.protein_g} g{food.kcal ? `, ${food.kcal} kcal` : ''}{food.serving ? ` (${food.serving})` : ''}</span></span>
             <button className="btn btn-ghost btn-icon btn-sm" onClick={() => del(food.id)} aria-label="borrar"><Trash2 size={15} /></button>
           </div>
         ))}
@@ -187,7 +187,7 @@ function SupplementEditor({ supps, userId, qc }) {
       <div className="col">
         {(supps || []).map((s) => (
           <div key={s.id} className="list-row">
-            <span className="grow"><strong style={{ fontSize: '0.9rem' }}>{s.name}</strong> <span className="faint">{s.dose} · {s.timing}{s.active ? '' : ' · off'}</span></span>
+            <span className="grow"><strong style={{ fontSize: '0.9rem' }}>{s.name}</strong> <span className="faint">{[s.dose, s.timing].filter(Boolean).join(', ')}{s.active ? '' : ' (off)'}</span></span>
             <button className="btn btn-ghost btn-icon btn-sm" onClick={() => del(s.id)} aria-label="borrar"><Trash2 size={15} /></button>
           </div>
         ))}

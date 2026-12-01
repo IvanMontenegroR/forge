@@ -48,7 +48,7 @@ export default function ProgramPicker({ payload, selectedId, onSelect }) {
       )}
       {generated && (
         <div className="pill success" style={{ width: '100%', justifyContent: 'flex-start' }}>
-          <Check size={14} /> Plan creado: {generated.name} · {generated.days} días
+          <Check size={14} /> Plan creado: {generated.name} ({generated.days} días)
         </div>
       )}
 
@@ -58,7 +58,7 @@ export default function ProgramPicker({ payload, selectedId, onSelect }) {
           <button key={p.id} onClick={() => onSelect?.(p.id)}
             style={{ background: selectedId === p.id ? 'var(--accent-soft)' : 'var(--bg-elev)', border: `1px solid ${selectedId === p.id ? 'var(--accent)' : 'var(--border)'}`, borderRadius: 12, padding: 12, cursor: 'pointer', textAlign: 'left' }}>
             <div className="row between">
-              <strong>{p.name}{!p.is_preset ? ' ·  IA/propio' : ''}</strong>
+              <strong>{p.name}{!p.is_preset ? ' (IA/propio)' : ''}</strong>
               {selectedId === p.id && <Check size={18} color="var(--accent)" />}
             </div>
             {p.description && <p className="muted mt-8" style={{ fontSize: '0.82rem' }}>{p.description}</p>}

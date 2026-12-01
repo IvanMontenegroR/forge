@@ -44,7 +44,7 @@ export default function Metrics() {
 
   return (
     <div className="page">
-      <div className="page-head"><p className="eyebrow">Métricas · semanal</p><h1>Tu cuerpo</h1></div>
+      <div className="page-head"><p className="eyebrow">Métricas semanales</p><h1>Tu cuerpo</h1></div>
 
       {baseline && last && (
         <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(3,1fr)', marginBottom: 14 }}>
