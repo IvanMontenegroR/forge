@@ -14,6 +14,14 @@ Las dos librerías se cargan solo al usar el modo de dos celulares.
 - **Un solo celular:** se lo pasan por turnos y las cartas se tapan al pasarlo.
 - **Contra la máquina:** práctica.
 
+## Reglas propias
+
+- **Poderes:** antes de cada ronda se ofrecen 3 poderes al azar, los mismos para los dos, y cada quien se queda con uno (hasta 3). Quien perdió la ronda anterior ve una opción extra. Los activos se usan una vez por ronda; los pasivos funcionan solos. Se puede jugar sin poderes.
+- **Salvavidas:** quien junta 10 cartas recibe una ayuda de un solo uso para esa ronda.
+- **Dobles:** dos cartas con el mismo número se pueden tirar juntas.
+- **Prenda:** texto libre opcional ("el que pierde…") que el juego anuncia al terminar la partida.
+- **Historial:** cada dispositivo guarda partidas ganadas, perdidas y racha contra cada rival.
+
 ## Cómo se conectan los dos celulares
 
 Hay dos enlaces en paralelo y el juego usa el que llegue:
