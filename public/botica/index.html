@@ -502,11 +502,14 @@ const sfx = {
    the table for whoever arrives later; localStorage keeps it across reloads. */
 let room, db, docRef = null, peersNow = [], dbWritable = true, dbSeen = false, dbBusy = false, dbDirty = false, dbHas = null, dbLateT = 0;
 function pushPresence(){ if (room) room.presence({ id: ID, g: O }).catch(() => {}); }
-function broadcast(){ pushPresence(); pjSend(); }
+function broadcast(){ pushPresence(); pjSend(); mqSend(); }
 
-/* Outside Claude (a plain web page) there is no room or db: the two phones link directly
-   over WebRTC, using the public PeerJS broker only to find each other by room code.
-   The first device in a room takes the hub id; the next one connects to it. */
+/* Outside Claude (a plain web page) there is no room or db. Two links run side by side and
+   both feed consider(), which only ever adopts a newer table state:
+   1. relay: both phones connect out to public MQTT brokers and publish the table, encrypted
+      with a key derived from the room code. Works on any network.
+   2. direct: WebRTC through PeerJS (first device takes the hub id, the next connects to it).
+      Faster when the network allows it, but many mobile networks block it. */
 const PLAIN = !(window.claude && typeof window.claude.use === 'function');
 const CODE_RE = /^#?([A-HJKMNP-Z2-9]{5})$/i;
 let code = '', peer = null, conns = [], pjRole = '', pjState = 'idle', pjTimer = 0, pjLib = null;
@@ -517,7 +520,7 @@ function setRoom(c){
   code = c; store.set('bp.room', code);
   O = freshTable(0); store.set('bp.online', JSON.stringify(O)); U.seen = 0;
   try { history.replaceState(null, '', code ? '#' + code : location.pathname + location.search); } catch (_) {}
-  pjStart(); hint();
+  pjStart(); mqStart(); hint();
 }
 function pjLoad(){
   if (window.Peer) return Promise.resolve();
@@ -560,6 +563,86 @@ function wire(c){
   c.on('close', gone); c.on('error', gone);
 }
 function pjSend(){ for (const c of conns) if (c.open) { try { c.send({ id: ID, g: O }); } catch (_) {} } }
+
+/* ---- relay link (MQTT over WebSocket) ---- */
+const LOCALDEV = location.protocol === 'file:' || location.hostname === 'localhost';
+const BROKERS = (LOCALDEV && window.__BP_BROKERS) || [['broker.hivemq.com', 8884, true], ['broker.emqx.io', 8084, true], ['test.mosquitto.org', 8081, true]];
+let mq = [], mqKey = null, mqTopic = '', mqLib = null, mqBeat = 0, mqSeen = {}, mqGen = 0, mqFail = false;
+const te = new TextEncoder(), td = new TextDecoder();
+function mqLoad(){
+  if (window.Paho && window.Paho.Client) return Promise.resolve();
+  if (!mqLib) mqLib = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'paho-mqtt.min.js'; s.onload = res; s.onerror = () => { mqLib = null; rej(); }; document.head.appendChild(s); });
+  return mqLib;
+}
+async function mqKeys(c){
+  const h = async t => new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(t)));
+  const key = await crypto.subtle.importKey('raw', await h('botica-pirata/key/' + c), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const topic = 'bpirata/' + Array.from((await h('botica-pirata/topic/' + c)).slice(0, 12), b => b.toString(16).padStart(2, '0')).join('');
+  return { key, topic };
+}
+async function seal(obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, mqKey, te.encode(JSON.stringify(obj))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out;
+}
+async function unseal(bytes){ return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, mqKey, bytes.slice(12)))); }
+function mqStop(){
+  mqGen++; clearInterval(mqBeat); mqSeen = {}; mqKey = null; mqFail = false;
+  for (const b of mq) { clearTimeout(b.t); try { if (b.c && b.c.isConnected()) b.c.disconnect(); } catch (_) {} }
+  mq = [];
+}
+function mqStart(){
+  mqStop(); if (!code) return;
+  if (!(window.crypto && crypto.subtle)) { mqFail = true; return; }
+  const gen = mqGen, c = code;
+  Promise.all([mqLoad(), mqKeys(c)]).then(r => {
+    if (gen !== mqGen) return;
+    mqKey = r[1].key; mqTopic = r[1].topic;
+    mq = BROKERS.map(x => ({ host: x[0], port: x[1], ssl: x[2], up: false, c: null, t: 0 }));
+    mq.forEach(b => mqConnect(b, gen));
+    mqBeat = setInterval(() => {
+      mqPub('h', { id: ID }, false);
+      const now = Date.now(); let ch = false;
+      for (const k in mqSeen) if (now - mqSeen[k] > 26000) { delete mqSeen[k]; ch = true; }
+      if (ch) netChanged();
+    }, 8000);
+  }, () => { if (gen === mqGen) { mqFail = true; netChanged(); } });
+}
+function mqConnect(b, gen){
+  if (gen !== mqGen) return;
+  let c;
+  try { c = new window.Paho.Client(b.host, b.port, '/mqtt', 'bp' + Date.now().toString(36) + rnd(1e9).toString(36)); } catch (_) { return; }
+  b.c = c;
+  const again = ms => { b.up = false; clearTimeout(b.t); if (gen === mqGen) { b.t = setTimeout(() => mqConnect(b, gen), ms); netChanged(); } };
+  c.onConnectionLost = () => again(2500);
+  c.onMessageArrived = m => {
+    if (gen !== mqGen) return;
+    let bytes; try { bytes = m.payloadBytes; } catch (_) { return; }
+    unseal(bytes).then(d => {
+      if (gen !== mqGen || !d || typeof d !== 'object' || typeof d.id !== 'string' || d.id === ID) return;
+      const id = d.id.slice(0, 40), isNew = !mqSeen[id]; mqSeen[id] = Date.now();
+      if (d.g) consider(d.g, 'relay');
+      if (isNew || d.hello) { mqSend(); netChanged(); }      // someone just arrived: hand them the table
+    }, () => {});
+  };
+  try {
+    c.connect({ useSSL: b.ssl, timeout: 10, keepAliveInterval: 25, cleanSession: true,
+      onSuccess: () => { if (gen !== mqGen) { try { c.disconnect(); } catch (_) {} return; } b.up = true;
+        try { c.subscribe(mqTopic + '/#', { qos: 0 }); } catch (_) {}
+        mqPub('h', { id: ID, hello: 1 }, false, b); if (O.v > 0) mqSend(b); netChanged(); },
+      onFailure: () => again(6000) });
+  } catch (_) { again(6000); }
+}
+function mqPub(leaf, obj, retain, only){
+  if (!mqKey) return; const gen = mqGen;
+  seal(obj).then(bytes => {
+    if (gen !== mqGen) return;
+    for (const b of (only ? [only] : mq)) if (b.up && b.c) { try { const m = new window.Paho.Message(bytes); m.destinationName = mqTopic + '/' + leaf; m.qos = retain ? 1 : 0; m.retained = !!retain; b.c.send(m); } catch (_) {} }
+  }, () => {});
+}
+function mqSend(only){ if (O.v > 0) mqPub('s', { id: ID, g: O }, true, only); }
+const linkUp = () => mq.some(b => b.up) || (pjState === 'on');
+function peerIds(){ const ids = {}; for (const k in mqSeen) ids[k] = 1; for (const c of conns) if (c.open && c.bpId) ids[c.bpId] = 1; return Object.keys(ids); }
 function dbPush(){
   if (!docRef || !dbWritable || !dbSeen) return;
   if (dbBusy) { dbDirty = true; return; }
@@ -572,7 +655,12 @@ function consider(g, from){
   const s = sane(g); if (!s) return;
   if (from === 'db' && (!dbHas || newer(s, dbHas))) dbHas = s;
   if (!newer(s, O)) return;
+  const wasSeat = O.ph === 'lobby' ? O.seats.find(x => x && x.id === ID) : null;
   O = s; store.set('bp.online', JSON.stringify(O)); broadcast();
+  if (wasSeat && O.ph === 'lobby' && !O.seats.some(x => x && x.id === ID)) {
+    const free = O.seats.findIndex(x => !x);
+    if (free >= 0) { const ns = reduce(O, { t: 'sit', seat: free, who: wasSeat }, 0); if (ns) { ns.v = O.v + 1; ns.n = rnd(1e9) + 1; O = ns; store.set('bp.online', JSON.stringify(O)); broadcast(); } }
+  }
   if (from === 'room') { clearTimeout(dbLateT); dbLateT = setTimeout(() => { if (!dbHas || newer(O, dbHas)) dbPush(); }, 1500); }
   hint();
   if (U.mode === 'online' && U.screen === 'play') changed(false);
@@ -583,7 +671,7 @@ function netInit(){
     room = null; db = null;
     const hc = ((location.hash.match(CODE_RE) || [])[1] || '').toUpperCase(), sc = store.get('bp.room') || '';
     if (hc && hc !== sc) setRoom(hc);
-    else if (CODE_RE.test(sc)) { code = sc; try { history.replaceState(null, '', '#' + code); } catch (_) {} pjStart(); }
+    else if (CODE_RE.test(sc)) { code = sc; try { history.replaceState(null, '', '#' + code); } catch (_) {} pjStart(); mqStart(); }
     else { O = freshTable(0); }
     hint(); return;
   }
@@ -621,10 +709,11 @@ function netInit(){
 function netStatus(){
   if (PLAIN) {
     if (!code) return { k: 'wait', t: 'Todavía no hay sala' };
-    if (pjState === 'off') return { k: 'off', t: 'No se pudo cargar la conexión. Revisá internet y recargá la página.' };
-    const n = conns.filter(c => c.open).length;
+    const n = peerIds().length;
     if (n) return { k: 'on', t: 'Sala conectada · ' + (n + 1) + ' dispositivos' };
-    return pjState === 'on' ? { k: 'wait', t: 'Sala abierta · falta que entre el otro celular' } : { k: 'wait', t: 'Conectando la sala…' };
+    if (linkUp()) return { k: 'wait', t: 'Sala abierta · falta que entre el otro celular' };
+    if (pjState === 'off' && mqFail) return { k: 'off', t: 'No se pudo cargar la conexión. Revisá internet y recargá la página.' };
+    return { k: 'wait', t: 'Conectando la sala…' };
   }
   if (room === undefined || (room === null && db === undefined)) return { k: 'wait', t: 'Conectando la mesa…' };
   if (room) {
@@ -635,8 +724,8 @@ function netStatus(){
   if (db) return { k: 'on', t: 'Mesa conectada (más lenta: las jugadas pueden tardar unos segundos)' };
   return { k: 'off', t: 'Este dispositivo no pudo conectarse a la mesa' };
 }
-const online = () => PLAIN ? !!code : !!(room || db);
-const oppHere = () => { const S = O, m = me(); if (m < 0 || !S.seats[other(m)]) return false; const id = S.seats[other(m)].id; return PLAIN ? conns.some(c => c.open && c.bpId === id) : peersNow.some(p => p.presence && p.presence.id === id); };
+const online = () => PLAIN ? !!code && linkUp() : !!(room || db);
+const oppHere = () => { const S = O, m = me(); if (m < 0 || !S.seats[other(m)]) return false; const id = S.seats[other(m)].id; return PLAIN ? peerIds().includes(id) : peersNow.some(p => p.presence && p.presence.id === id); };
 function netChanged(){ hint(); if (U.mode === 'online' && U.screen === 'play') render(); }
 function hint(){
   const el = $('#tableHint'); if (!el) return;
@@ -804,7 +893,7 @@ function renderLobby(){
   if (S.ph === 'lobby') {
     h += '<div class="seats">' + [0, 1].map(i => {
       const s = S.seats[i];
-      if (!s) return '<div class="panel seat empty"><span>Lugar libre</span>' + (online() ? '<button class="btn gold sm" data-act="sit" data-seat="' + i + '">Sentarme acá</button>' : '') + '</div>';
+      if (!s) return '<div class="panel seat empty"><span>Lugar libre</span>' + (online() ? '<button class="btn gold sm" data-act="sit" data-seat="' + i + '">Sentarme acá</button>' : PLAIN ? '<small>Conectando…</small>' : '') + '</div>';
       const isMe = s.id === ID;
       return '<div class="panel seat">' + avatar(S, i, 'av') + '<span class="nm">' + esc(s.name) + (isMe ? ' (vos)' : '') + '</span>' +
         '<button class="btn sm" data-act="stand" data-seat="' + i + '">' + (isMe ? 'Levantarme' : 'Liberar lugar') + '</button></div>';
@@ -1018,6 +1107,7 @@ window.addEventListener('resize', () => layoutHand(($('#hand') || {}).scrollLeft
 window.addEventListener('hashchange', () => { if (!PLAIN) return; const m = location.hash.match(CODE_RE); if (m && m[1].toUpperCase() !== code) { setRoom(m[1]); render(); } });
 document.addEventListener('visibilitychange', () => {
   if (!PLAIN || !code || document.hidden) return;
+  if (!mq.length && !mqFail) mqStart(); else { mqPub('h', { id: ID, hello: 1 }, false); }
   if (!peer || peer.destroyed) { if (pjState !== 'wait') pjStart(); }
   else if (peer.disconnected) { try { peer.reconnect(); } catch (_) { pjStart(); } }
   else if (pjRole === 'guest' && pjState === 'on' && !conns.some(c => c.open)) pjStart();
@@ -1037,7 +1127,7 @@ function start(d){
   }
   render(); netInit();
 }
-if (location.protocol === 'file:') window.__bp = { get O(){ return O; }, get L(){ return L; }, U, reduce, sane, freshTable, canPlay, net: () => ({ code, pjRole, pjState, conns: conns.filter(c => c.open).length }) };
+if (location.protocol === 'file:') window.__bp = { get O(){ return O; }, get L(){ return L; }, U, reduce, sane, freshTable, canPlay, consider, net: () => ({ code, pjRole, pjState, conns: conns.filter(c => c.open).length, relay: mq.filter(b => b.up).length, peers: peerIds().length }) };
 const hotApi = window.claude && window.claude.hot;
 try { if (hotApi && hotApi.snapshot) hotApi.snapshot(() => ({ U: { screen: U.screen, mode: U.mode, viewAs: U.viewAs }, L })); } catch (_) {}
 if (hotApi && hotApi.ready) hotApi.ready(start); else start((hotApi && hotApi.data) || {});
