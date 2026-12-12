@@ -22,10 +22,10 @@
   --hcw:clamp(54px,min(17vw,12vh),84px);
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--sea-deep);color:var(--paper);font-family:var(--body);font-weight:700;font-size:16px;line-height:1.35;
   -webkit-tap-highlight-color:transparent;overflow:hidden}
-#app{height:100%;position:relative;overflow:hidden;
+#app{position:fixed;inset:0;overflow:hidden;overflow:clip;touch-action:manipulation;
   background:radial-gradient(rgba(255,255,255,.07) 1.1px,transparent 1.3px) 0 0/10px 10px,
              radial-gradient(120% 80% at 50% 28%,#1b7285 0,var(--sea) 42%,var(--sea-deep) 100%)}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
@@ -178,21 +178,14 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-c
 .btn.shout{background:var(--coral);font-family:var(--display);font-weight:400;font-size:17px;animation:pulse .7s ease-in-out infinite alternate}
 .btn.catch{background:var(--veneno);color:#fff;font-family:var(--display);font-weight:400;font-size:16px;animation:pulse .5s ease-in-out infinite alternate}
 .mine{display:grid;gap:4px;min-width:0}
-#hand{display:grid;justify-items:center;padding:16px 6px 6px;min-height:calc(var(--cw)*1.42 + 24px)}
-#hand.many{--cw:calc(var(--hcw)*.84)}
-#hand .hrow{display:flex;justify-content:center;max-width:100%}
+#hand{display:grid;justify-items:center;padding:16px 6px 6px;overflow:hidden;max-width:100%;min-height:calc(var(--cw)*1.42 + 24px)}
+#hand .hrow{display:flex;justify-content:center;max-width:100%;min-width:0}
 #hand .hrow+.hrow{margin-top:calc(var(--cw)*-.6)}
 #hand .card{transition:transform .12s,filter .12s}
 #hand .card+.card{margin-left:var(--ml,-20px)}
 #hand .card.ok{transform:translateY(-12px)}
 #hand .card.no{filter:saturate(.5) brightness(.72)}
 #hand .card.new{animation:drawin .35s ease-out}
-/* crowded hand: each card shows as a strip, so only a large corner index is drawn (a half-covered centre numeral reads as the wrong number) */
-#hand.tight .card:not(.full) .face>*{visibility:hidden}
-#hand.tight .card:not(.full) .idx.b{display:none}
-#hand.tight .card .idx:not(.b){left:calc(var(--cw)*.04);top:calc(var(--cw)*.09);width:calc(var(--cw)*.42);font-size:calc(var(--cw)*.3)}
-#hand.tight .card .idx.l:not(.b){font-size:calc(var(--cw)*.21)}
-#hand.tight .card .idx:not(.b) svg{width:calc(var(--cw)*.26);height:calc(var(--cw)*.26)}
 #hand button.card.ok:active{transform:translateY(-20px)}
 
 /* ---------- overlays ---------- */
@@ -992,31 +985,21 @@ function renderGame(){
   el.innerHTML = h;
   layoutHand();
 }
-/* Lay the hand out in as many rows as it needs. Up to 7 cards or so they sit side by side;
-   beyond that they become strips at least half a card wide, and extra rows are added. */
+/* Lay the hand out without ever changing the cards: same size, same drawing, whatever the count.
+   Cards that do not fit side by side overlap like a fanned hand (each one covers the centre of the
+   one before, so only whole corner indexes show), and a new row starts before a corner would be hidden. */
 function layoutHand(){
   const el = $('#hand'); if (!el) return;
   const all = Array.from(el.querySelectorAll('.card')); const n = all.length; if (!n) return;
-  el.classList.remove('many');
-  const W = el.clientWidth - 12;
-  const plan = () => {
-    const cw = all[0].offsetWidth, one = n > 1 ? (W - cw) / (n - 1) : cw, tight = one < cw - 1;
-    let rows = 1, step = Math.min(cw + 6, one);
-    if (tight) {
-      const perMax = Math.max(2, Math.floor((W - cw) / (cw * .5)) + 1);
-      rows = Math.ceil(n / perMax);
-      step = Math.min(cw * .72, (W - cw) / Math.max(1, Math.ceil(n / rows) - 1));
-    }
-    return { cw, tight, rows, step };
-  };
-  let L1 = plan();
-  if (L1.rows >= 3) { el.classList.add('many'); L1 = plan(); }
-  const per = Math.ceil(n / L1.rows);
+  const cs = getComputedStyle(el);
+  const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+  const cw = all[0].offsetWidth, minStep = cw * .44;
+  const perMax = Math.max(1, Math.floor((W - cw) / minStep) + 1);
+  const rows = Math.ceil(n / perMax), per = Math.ceil(n / rows);
+  const step = per > 1 ? Math.min(cw + 6, (W - cw) / (per - 1)) : cw;
   el.textContent = '';
-  for (let r = 0; r < L1.rows; r++) { const d = document.createElement('div'); d.className = 'hrow'; all.slice(r * per, (r + 1) * per).forEach(c => d.appendChild(c)); el.appendChild(d); }
-  all.forEach((c, k) => c.classList.toggle('full', k === n - 1));
-  el.style.setProperty('--ml', (L1.step - L1.cw) + 'px');
-  el.classList.toggle('tight', L1.tight);
+  for (let r = 0; r < rows; r++) { const d = document.createElement('div'); d.className = 'hrow'; all.slice(r * per, (r + 1) * per).forEach(c => d.appendChild(c)); el.appendChild(d); }
+  el.style.setProperty('--ml', Math.floor(step - cw) + 'px');
 }
 
 function renderOverlay(){
