@@ -16,7 +16,7 @@ Las dos librerías se cargan solo al usar el modo de dos celulares.
 
 ## Reglas propias
 
-- **Poderes:** antes de cada ronda se ofrecen 3 poderes al azar, los mismos para los dos, y cada quien se queda con uno (hasta 3). Quien perdió la ronda anterior ve una opción extra. Los activos (Escudo, Turno triple, Carta libre, Regalo, Mano nueva, Cañonazo) tienen 1 uso por ronda; los pasivos (Sietes locos, Mano chica, Piel dura, Loro, Pólvora, Catalejo) funcionan siempre. Se puede jugar sin poderes.
+- **Poderes:** antes de cada ronda se ofrecen 3 poderes al azar, los mismos para los dos, y cada quien se queda con uno (hasta 3). Quien perdió la ronda anterior ve una opción extra. Los activos (Escudo, Turno triple, Carta libre, Regalo, Mano nueva, Cañonazo) tienen 1 uso por ronda; los pasivos (Sietes locos, Mano chica, Piel dura, Loro, Pólvora, Chusma) funcionan siempre. Se puede jugar sin poderes.
 - **Salvavidas:** quien junta 10 cartas recibe una ayuda de un solo uso para esa ronda.
 - **Dobles:** dos cartas con el mismo número se pueden tirar juntas.
 - **Prenda:** texto libre opcional ("el que pierde…") que el juego anuncia al terminar la partida.
