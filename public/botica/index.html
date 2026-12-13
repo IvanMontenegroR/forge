@@ -412,12 +412,12 @@ const POW = {
   regalo:   { n: 'Regalo',       ic: 'p-regalo',   d: 'Le pasás una carta tuya al azar.' },
   nueva:    { n: 'Mano nueva',   ic: 'i-R',        d: 'Cambiás tu mano por otra con una carta menos.' },
   canon:    { n: 'Cañonazo',     ic: 'p-canon',    d: 'Tu rival roba 2.' },
+  catalejo: { n: 'Chusma',       ic: 'p-catalejo', d: 'Ves las cartas de tu rival.' },
   sietes:   { n: 'Sietes locos', ic: 'p-sietes',   pas: 1, d: 'Tus 7 van sobre cualquier color y jugás de nuevo.' },
   chica:    { n: 'Mano chica',   ic: 'p-chica',    pas: 1, d: 'Empezás con 5 cartas.' },
   piel:     { n: 'Piel dura',    ic: 'p-piel',     pas: 1, d: 'Con +2 y +4 robás la mitad y no perdés el turno.' },
   loro:     { n: 'Loro',         ic: 'i-snd',      pas: 1, d: 'Avisa ¡ÚLTIMA! por vos y tu rival roba 1.' },
   polvora:  { n: 'Pólvora',      ic: 'p-polvora',  pas: 1, d: 'Tus +2 y +4 hacen robar 2 más.' },
-  catalejo: { n: 'Chusma',       ic: 'p-catalejo', pas: 1, d: 'Ves las cartas de tu rival.' },
   sos:      { n: 'Salvavidas',   ic: 'p-sos',      d: 'Devolvés 4 cartas al mazo.' }
 };
 const PKEYS = Object.keys(POW).filter(k => k !== 'sos');
@@ -426,7 +426,7 @@ const has = (S, p, k) => S.pw[p].includes(k);
 function freshTable(e){
   return { e: e || 0, v: 0, n: 0, ph: 'lobby', seats: [null, null], target: 3, h: ['', ''], dr: '', di: '', col: 'm', turn: 0, pend: 0, pk: '',
            drawn: false, called: [0, 0], unc: -1, wins: [0, 0], pts: [0, 0], rnd: 0, first: 0, rw: -1, rp: 0, ev: { i: 0, k: '' },
-           pwOn: 1, stake: '', mn: 0, pw: [[], []], used: [[], []], offer: [], ofx: -1, pick: ['', ''], sos: [0, 0], free: -1, skip: -1, skn: 0 };
+           pwOn: 1, stake: '', mn: 0, pw: [[], []], used: [[], []], offer: [], ofx: -1, pick: ['', ''], sos: [0, 0], free: -1, skip: -1, skn: 0, peek: -1 };
 }
 function canPlay(S, c, p){
   const t = S.di.slice(-2);
@@ -472,7 +472,7 @@ function dealRound(S){
   const start = d.splice(k, 1)[0];
   S.dr = d.join(''); S.di = start; S.col = start[0]; S.turn = S.first; S.pend = 0; S.pk = ''; S.drawn = false;
   S.called = [0, 0]; S.unc = -1; S.ph = 'play'; S.rw = -1; S.rp = 0;
-  S.used = [[], []]; S.sos = [0, 0]; S.free = -1; S.skip = -1; S.skn = 0; S.offer = []; S.ofx = -1; S.pick = ['', ''];
+  S.used = [[], []]; S.sos = [0, 0]; S.free = -1; S.skip = -1; S.skn = 0; S.peek = -1; S.offer = []; S.ofx = -1; S.pick = ['', ''];
 }
 /* Seat p's turn is over. Turno triple makes the other seat miss its next two turns instead. */
 function endTurn(S, p){
@@ -563,6 +563,7 @@ function reduce(S0, a, p){
       [a.i, a.j].filter(x => x != null).sort((x, y) => y - x).forEach(x => hand.splice(x, 1));
       S.h[p] = hand.join(''); S.di += c + c2; S.col = top[0] === 'w' ? a.col : top[0]; S.drawn = false;
       if (S.free === p) S.free = -1;
+      if (S.peek === p) S.peek = -1;
       if (S.unc === o) S.unc = -1;
       let add = 0;
       if (c[1] === 'D' || c[1] === 'X') { add = (c[1] === 'D' ? 2 : 4) + (has(S, p, 'polvora') ? 2 : 0); S.pend += add; S.pk = c[1]; }
@@ -583,6 +584,7 @@ function reduce(S0, a, p){
       if (S.ph !== 'play' || S.turn !== p || S.drawn) return null;
       if (S.unc === o) S.unc = -1;
       if (S.free === p) S.free = -1;
+      if (S.peek === p) S.peek = -1;
       if (S.pend > 0) {
         const n = take(S, p, owe(S, p)), keep = has(S, p, 'piel');          // Piel dura keeps the turn
         S.pend = 0; S.pk = ''; if (!keep) S.turn = o; ev = { k: 'eat', p, n, keep: keep ? 1 : 0 };
@@ -597,6 +599,7 @@ function reduce(S0, a, p){
       break;
     case 'pass':
       if (S.ph !== 'play' || S.turn !== p || !S.drawn) return null;
+      if (S.peek === p) S.peek = -1;
       endTurn(S, p); if (S.unc === o) S.unc = -1; ev = { k: 'pass', p }; break;
     case 'pow': {
       const k = a.k;
@@ -605,6 +608,7 @@ function reduce(S0, a, p){
       if (k === 'escudo') { ev.n = S.pend; S.pend = 0; S.pk = ''; }
       else if (k === 'doble') { S.skip = o; S.skn = 2; }
       else if (k === 'libre') S.free = p;
+      else if (k === 'catalejo') S.peek = p;                                          // until this seat plays, draws or passes
       else if (k === 'canon') { ev.n = take(S, o, 2); S.called[o] = 0; if (S.unc === o) S.unc = -1; }
       else if (k === 'nueva') {
         const old = cards(S.h[p]), want = old.length - 1; S.h[p] = '';
@@ -669,7 +673,7 @@ function sane(g){
       pwOn: s.pwOn === 0 ? 0 : 1, stake: typeof s.stake === 'string' ? s.stake.slice(0, 40) : '', mn: num(s.mn) ? s.mn | 0 : 0,
       pw: two(s.pw, x => keys(x, MAXPW)), used: two(s.used, x => keys(x, MAXPW)), offer: keys(s.offer, 4), ofx: seat(s.ofx),
       pick: two(s.pick, x => PKEYS.includes(x) ? x : ''), sos: two(s.sos, x => x === 1 ? 1 : x === 2 ? 2 : 0),
-      free: seat(s.free), skip: seat(s.skip), skn: 0
+      free: seat(s.free), skip: seat(s.skip), skn: 0, peek: seat(s.peek)
     };
     if (out.skip >= 0) out.skn = s.skn === 2 ? 2 : 1;
     if (out.ph === 'draft' && out.offer.length < 3) return null;
@@ -972,7 +976,8 @@ let coverT = 0, botT = 0, catchT = 0, whyT = 0;
 function changed(mine){
   const S = cur(), m = me(), ev = S.ev || {};
   if (ev.i !== U.seen) {
-    const first = U.seen === -1; U.seen = ev.i; U.why = ''; U.shake = -1; U.peekOpen = false;
+    const first = U.seen === -1; U.seen = ev.i; U.why = ''; U.shake = -1;
+    U.peekOpen = !first && ev.k === 'pow' && ev.w === 'catalejo' && ev.p === m;      // Chusma: show the rival's hand right away
     if (!first) effects(S, ev, m);
     if (S.unc !== -1 && S.unc !== m && U.mode !== 'hot') { U.catchAt = Date.now() + 2200; setTimeout(render, 2260); }
     if (U.mode === 'hot') {
@@ -986,7 +991,7 @@ function changed(mine){
     if (U.mode === 'bot') botPlan(S);
   }
   if (S.ph !== 'play') { U.picking = null; U.dbl = null; U.pwi = null; }
-  if (S.ph !== 'play') U.peekOpen = false;
+  if (S.ph !== 'play' || S.peek !== m) U.peekOpen = false;
   if (S.ph === 'match') histRecord(S);
   /* Two phones can pick at the same instant and one pick overwrites the other: send mine again. */
   if (U.mode === 'online' && S.ph === 'draft' && m >= 0 && !S.pick[m] && U.myPick && U.myPick.id === draftId(S)) {
@@ -1232,7 +1237,7 @@ function renderGame(){
     '<button class="iconbtn" data-act="snd" aria-label="Sonido">' + use(P.snd ? 'i-snd' : 'i-mute') + '</button></div>';
 
   const opw = S.pw[o].concat(S.sos[o] === 1 ? ['sos'] : []);
-  const spy = S.pwOn && playing && !hidden && has(S, m, 'catalejo');
+  const spy = playing && !hidden && S.peek === m;
   h += '<div class="zone' + (playing && S.turn === o ? ' turn' : '') + '">' + avatar(S, o) + '<div class="id"><span class="nm">' + esc(nameOf(S, o)) + '</span>' + (oppSt ? '<span class="st">' + oppSt + '</span>' : '') + '</div>' +
     (S.pwOn && opw.length ? '<button class="opw" data-act="oppw" aria-label="Poderes de ' + esc(nameOf(S, o)) + '">' + opw.map(k => pico(k, k !== 'sos' && S.used[o].includes(k) ? 'spent' : '')).join('') + '</button>' : '') +
     (spy ? '<button class="iconbtn spy" data-act="peek" aria-label="Ver las cartas de ' + esc(nameOf(S, o)) + '">' + use('p-catalejo') + '</button>'
@@ -1264,7 +1269,7 @@ function renderGame(){
   if (S.pwOn && !hidden) {
     for (const k of S.pw[m]) {
       const used = S.used[m].includes(k);
-      const on = (k === 'libre' && S.free === m) || (k === 'doble' && S.skip === o);
+      const on = (k === 'libre' && S.free === m) || (k === 'doble' && S.skip === o) || (k === 'catalejo' && S.peek === m);
       const go = playing && !POW[k].pas && !used && !on && !powWhy(S, m, k) && (k === 'escudo' || !canMove);
       pws += '<button class="pw' + (POW[k].pas ? ' pas' : '') + (used ? ' used' : '') + (on ? ' on' : '') + (go ? ' go' : '') + '" data-act="pw" data-k="' + k + '" aria-label="' + POW[k].n + (used ? ', usado' : on ? ', activo' : '') + '">' + pico(k) + '<span>' + POW[k].n + '</span></button>';
     }
@@ -1300,9 +1305,9 @@ function powSheet(S, m){
   if (w.k) {
     const k = w.k, mineP = w.p === m, active = mineP && !POW[k].pas, why = active ? powWhy(S, m, k) : '';
     const go = active && !why ? '<button class="btn pri" data-act="usepw" data-k="' + k + '">Usar</button>'
-      : mineP && k === 'catalejo' ? '<button class="btn pri" data-act="peek">Ver cartas</button>' : '';
+      : mineP && k === 'catalejo' && S.peek === m ? '<button class="btn pri" data-act="peek">Ver cartas</button>' : '';
     return '<div class="scrim"><div class="panel sheet"><div class="pwhead">' + pico(k, 'big') + '<div><h3>' + POW[k].n + '</h3><span class="tag">' + powTag(k) + '</span></div></div>' +
-      '<p>' + POW[k].d + '</p>' + (why ? '<p class="note">' + esc(why) + '</p>' : '') +
+      '<p>' + POW[k].d + '</p>' + (why && !go ? '<p class="note">' + esc(why) + '</p>' : '') +
       '<div class="row"><button class="btn" data-act="close">Cerrar</button>' + go + '</div></div></div>';
   }
   const list = S.pw[w.p].concat(S.sos[w.p] === 1 ? ['sos'] : []);
@@ -1366,7 +1371,7 @@ function renderOverlay(){
     }
     if (h) { /* a choice is open */ }
     else if (U.pwi && S.ph === 'play') h = powSheet(S, m);
-    else if (U.peekOpen && S.ph === 'play' && has(S, m, 'catalejo') && !(U.mode === 'hot' && U.cover)) h = '<div class="scrim"><div class="panel sheet"><h3>Cartas de ' + esc(nameOf(S, o)) + '</h3><div class="peek">' + cards(S.h[o]).map(c => cardHTML(c)).join('') +
+    else if (U.peekOpen && S.ph === 'play' && S.peek === m && !(U.mode === 'hot' && U.cover)) h = '<div class="scrim"><div class="panel sheet"><h3>Cartas de ' + esc(nameOf(S, o)) + '</h3><div class="peek">' + cards(S.h[o]).map(c => cardHTML(c)).join('') +
       '</div><button class="btn pri" data-act="closepeek">Cerrar</button></div></div>';
     else if (S.ph === 'round' || S.ph === 'match') {
       const w = S.rw < 0 ? 0 : S.rw, match = S.ph === 'match';
