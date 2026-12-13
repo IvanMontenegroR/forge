@@ -52,7 +52,7 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-c
 
 /* ---------- cards ---------- */
 .card{width:var(--cw);height:calc(var(--cw)*1.42);flex:none;position:relative;display:block;padding:0;border-radius:calc(var(--cw)*.14);
-  background:var(--paper);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);color:var(--paper);font-family:var(--display);line-height:1}
+  background:var(--paper);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);color:var(--paper);font-family:var(--display);line-height:1;isolation:isolate}
 .card .face{position:absolute;inset:calc(var(--cw)*.055);border-radius:calc(var(--cw)*.09);background:var(--sc);overflow:hidden;display:grid;place-items:center}
 .card .face::before{content:"";position:absolute;inset:-20% -10%;background:linear-gradient(112deg,transparent 36%,rgba(255,255,255,.24) 36% 64%,transparent 64%)}
 .card .face::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.2) 1px,transparent 1.25px) 0 0/5px 5px;
@@ -87,8 +87,6 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-c
   font-size:clamp(42px,14vw,72px);letter-spacing:-.02em;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink)}
 .logo span{display:block}
 .logo .b{color:var(--coral);margin-left:.5em}
-.kana{font-family:var(--display);font-size:13px;letter-spacing:.18em;color:var(--gold)}
-.hero .kana{position:absolute;left:4px;bottom:6px;z-index:2}
 .fan{position:absolute;right:-18px;bottom:-6px;width:210px;height:150px;--cw:66px}
 .fan .card{position:absolute;bottom:0;left:50%;transform-origin:50% 130%}
 .fan .card:nth-child(1){transform:translateX(-50%) rotate(-34deg)}
@@ -148,7 +146,7 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-c
 
 /* ---------- game ---------- */
 #game{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:6px;padding:8px 12px 10px}
-.score{font-size:13px;display:flex;align-items:center;gap:8px;min-width:0}
+.score{font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;flex:1}
 .score b{font-family:var(--display);font-weight:400;font-size:17px;color:var(--gold);font-variant-numeric:tabular-nums}
 .score .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9ch}
 .iconbtn{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,246,224,.5);background:rgba(8,44,54,.6);color:var(--paper);display:grid;place-items:center;padding:0;flex:none}
@@ -162,22 +160,17 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-c
 .backs .seal{display:none}
 .count{font-family:var(--display);font-size:20px;min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
 .table{display:grid;align-content:center;justify-items:center;gap:10px;min-height:0;position:relative;container-type:size}
-.ribbon{font-family:var(--display);font-size:clamp(15px,4.6vw,20px);padding:4px 18px;border-radius:8px;transform:rotate(-2deg);background:rgba(8,44,54,.75);border:2px solid rgba(255,246,224,.4);text-align:center;text-wrap:balance}
-.ribbon.me{background:var(--coral);color:var(--ink);border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
-.ribbon.warn{background:var(--veneno);color:#fff;border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
-.piles{display:flex;align-items:center;justify-content:center;--cw:clamp(50px,min(38vw,calc((100cqh - 168px)/1.42)),168px)}
-.pile{position:relative;padding:8px;border-radius:22px;border:3px dashed var(--sc);background:color-mix(in srgb,var(--sc) 22%,transparent)}
+.pile{--cw:clamp(56px,min(50vw,calc((100cqh - 80px)/1.42)),220px);position:relative;padding:8px;border-radius:22px;border:3px dashed var(--sc);background:color-mix(in srgb,var(--sc) 22%,transparent)}
 .pile .under{position:absolute;left:8px;top:8px;transform:rotate(-9deg);filter:brightness(.8)}
 .pile .card.top{position:relative}
 .pile .card.slam{animation:slam .32s cubic-bezier(.2,1.4,.4,1)}
 .pend{position:absolute;right:-16px;bottom:-12px;z-index:3;padding:3px 12px;border-radius:10px;background:var(--veneno);color:#fff;border:2px solid var(--ink);font-family:var(--display);font-size:22px;transform:rotate(6deg)}
-.info{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;align-items:center;max-width:100%}
-.chip.col{background:var(--sc);color:#fff;border-color:var(--ink);text-shadow:1px 1px 0 rgba(0,0,0,.45)}
 .toast{pointer-events:none;font-size:13px;text-align:center;color:rgba(255,246,224,.92);min-height:1.4em;max-width:100%;text-wrap:balance}
 .acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:44px;align-items:center}
 .btn.shout{background:var(--coral);font-family:var(--display);font-weight:400;font-size:17px;animation:pulse .7s ease-in-out infinite alternate}
 .btn.catch{background:var(--veneno);color:#fff;font-family:var(--display);font-weight:400;font-size:16px;animation:pulse .5s ease-in-out infinite alternate}
-.mine{display:grid;gap:4px;min-width:0}
+.mine{display:grid;gap:4px;min-width:0;padding-top:4px;border:2px solid transparent;border-radius:16px}
+.mine.turn{border-color:var(--gold);background:rgba(255,201,60,.12)}
 #hand{display:grid;justify-items:center;padding:16px 6px 6px;overflow:hidden;max-width:100%;min-height:calc(var(--cw)*1.42 + 24px)}
 #hand .hrow{display:flex;justify-content:center;max-width:100%;min-width:0}
 #hand .hrow+.hrow{margin-top:calc(var(--cw)*-.6)}
@@ -204,10 +197,10 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-c
 .pw.go{background:var(--gold);animation:nudge .9s ease-in-out infinite}
 .opw{display:inline-flex;gap:3px;padding:4px 5px;border-radius:999px;border:1.5px solid rgba(255,246,224,.45);background:rgba(8,44,54,.72);margin-left:auto;min-height:36px;align-items:center}
 .opw .pi{width:24px;height:24px}
-.opw+.backs,.opw+.btn{margin-left:0}
+.opw+.backs,.opw+.spy{margin-left:0}
+.iconbtn.spy{width:40px;height:40px;margin-left:auto;background:var(--gold);color:var(--ink);border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink)}
+.toast .chip{vertical-align:middle;font-size:12px;padding:1px 8px}
 .btn.sosgo{animation:pulse .7s ease-in-out infinite alternate}
-@container (max-height:236px){.ribbon small{display:none}.info .chip:not(.col):not(.gold){display:none}}
-.ribbon small{display:block;font-family:var(--body);font-weight:800;font-size:13px;line-height:1.25;margin-top:1px}
 .chip.gold{background:var(--gold);color:var(--ink);border-color:var(--ink)}
 .toast.why{color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:10px;padding:3px 10px;font-weight:800}
 #hand .card.shake{animation:shake .35s}
@@ -217,12 +210,25 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-c
 .pwhead{display:flex;align-items:center;gap:12px}
 .tag{font-size:12px;color:var(--muted);font-weight:800}
 .muted{color:var(--muted);font-size:14px}
-.offer{display:grid;gap:10px}
-.opt{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;align-items:center;text-align:left;padding:8px 12px;border-radius:14px;border:2.5px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
-.opt .pi{grid-row:span 3}
-.opt b{font-size:17px;font-weight:800}
-.opt span:not(.pi){font-size:14px;line-height:1.3}
-.opt[aria-pressed=true]{background:var(--gold);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.sheet.draft{width:min(100%,460px);justify-items:center;text-align:center;color:var(--paper);gap:14px}
+.sheet.draft h3{font-size:clamp(24px,7.6vw,32px);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
+.sheet.draft p{font-size:14px}
+.have{display:flex;gap:6px;justify-content:center}
+.sheet.draft .btn{min-width:min(100%,240px)}
+.offer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;padding-top:12px}
+.offer.n4{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;max-width:340px}
+.offer.n1{grid-template-columns:minmax(0,150px);justify-content:center}
+.pc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:0 6px 8px;text-align:center;background:var(--paper);color:var(--ink);
+  border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);overflow:hidden;transition:transform .12s,box-shadow .12s}
+.pc .top{align-self:stretch;margin:0 -6px 2px;padding:12px 0;display:grid;place-items:center;border-bottom:2.5px solid var(--ink);
+  background:radial-gradient(rgba(27,19,38,.16) 1px,transparent 1.25px) 0 0/6px 6px,var(--gold)}
+.pc.pas .top{background-color:#9fd8c0}
+.pc .top svg{width:clamp(34px,11vw,46px);height:clamp(34px,11vw,46px)}
+.pc b{font-family:var(--display);font-weight:400;font-size:clamp(11px,3.5vw,15px);line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
+.pc .d{flex:1;font-size:clamp(12px,3.4vw,14px);line-height:1.25;text-wrap:balance}
+.pc small{font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;border:1.5px solid var(--ink);background:#fff}
+.pc .ex{position:absolute;top:4px;right:4px;padding:0 6px;border-radius:999px;border:1.5px solid var(--ink);background:var(--coral);font-style:normal;font-size:10px;font-weight:800}
+button.pc[aria-pressed=true]{transform:translateY(-12px);background:#fff;box-shadow:0 4px 0 var(--ink),0 0 0 4px var(--gold)}
 .plist{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;font-size:14px;line-height:1.3}
 .steps{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px}
 .rules h4{margin:6px 0 0;font-family:var(--display);font-weight:400;font-size:17px}
@@ -249,9 +255,9 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-c
 .colors button{min-height:74px;border-radius:14px;border:2.5px solid var(--ink);background:var(--sc);color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--ink);
   display:flex;align-items:center;justify-content:center;gap:8px;text-shadow:1px 1px 0 rgba(0,0,0,.45)}
 .colors svg{width:26px;height:26px}
-.tally{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center;font-variant-numeric:tabular-nums}
-.tally .h{font-size:12px;color:var(--muted)}
-.tally b{font-family:var(--display);font-weight:400;font-size:20px;text-align:right}
+.final{display:flex;align-items:center;justify-content:center;gap:14px;font-size:17px}
+.final b{font-family:var(--display);font-weight:400;font-size:34px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.final span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rules{max-height:min(62vh,520px);overflow-y:auto;font-size:14px;display:grid;gap:8px;padding-right:4px}
 .rules ul{margin:0;padding-left:18px;display:grid;gap:5px}
 .legend{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;--cw:38px}
@@ -268,7 +274,7 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-c
   border-block:4px solid var(--ink);box-shadow:0 8px 0 rgba(27,19,38,.5);animation:cut 1.25s cubic-bezier(.2,.9,.2,1) both}
 #cutin strong{display:block;font-family:var(--display);font-weight:400;font-size:clamp(30px,10vw,56px);line-height:1;color:var(--paper);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink)}
 #cutin em{display:block;font-style:normal;font-weight:800;font-size:16px;margin-top:6px}
-#cutin .kana{color:var(--ink);font-size:15px}
+#cutin em:empty{display:none}
 
 @keyframes cut{0%{transform:translateX(105%) skewY(-7deg)}16%,78%{transform:translateX(0) skewY(-7deg)}100%{transform:translateX(-110%) skewY(-7deg)}}
 @keyframes slam{0%{transform:scale(1.5) rotate(9deg);opacity:.2}100%{transform:none;opacity:1}}
@@ -303,10 +309,10 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-c
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z" fill="currentColor"/><path d="m15.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="p-escudo" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.5 3.4 9.3 8 11 4.6-1.7 8-5.5 8-11V5Z" fill="currentColor"/></symbol>
   <symbol id="p-catalejo" viewBox="0 0 24 24"><path d="M2 12c2.7-4.7 6-7 10-7s7.3 2.3 10 7c-2.7 4.7-6 7-10 7s-7.3-2.3-10-7Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></symbol>
-  <symbol id="p-doble" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="p-doble" viewBox="0 0 24 24"><path d="m3 5 5 7-5 7M10 5l5 7-5 7M17 5l5 7-5 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="p-libre" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.600.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.900Z" fill="currentColor"/></symbol>
   <symbol id="p-regalo" viewBox="0 0 24 24"><path d="M3 8.5h18v4H3zM5 13.5h14V21H5z" fill="currentColor"/><path d="M12 8.5C9 3 4.5 5 6.5 7.5 7.5 8.7 10 8.5 12 8.5Zm0 0c3-5.5 7.5-3.5 5.5-1-1 1.2-3.5 1-5.5 1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5V21" stroke="#fff6e0" stroke-width="2"/></symbol>
-  <symbol id="p-pincel" viewBox="0 0 24 24"><path d="M12 2.5c4 5 6.5 8 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.5 8 7.5 12 2.5Z" fill="currentColor"/></symbol>
+  <symbol id="p-canon" viewBox="0 0 24 24"><rect x="3.5" y="6" width="18" height="7.5" rx="3" transform="rotate(-20 12 10)" fill="currentColor"/><circle cx="9" cy="16.5" r="4.6" fill="currentColor" stroke="#fff6e0" stroke-width="1.4"/><circle cx="9" cy="16.5" r="1.3" fill="#fff6e0"/></symbol>
   <symbol id="p-sietes" viewBox="0 0 24 24"><path d="M6 4.5h12.5L11.5 20" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="p-chica" viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2.2" fill="currentColor"/><path d="M14.5 20h7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
   <symbol id="p-piel" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.5 3.4 9.3 8 11 4.6-1.7 8-5.5 8-11V5Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 2 4 5v6c0 5.5 3.4 9.3 8 11Z" fill="currentColor"/></symbol>
@@ -318,40 +324,39 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-c
 <div id="app">
   <section id="home" class="screen">
     <claude-header>
-      <span class="chip">Cartas para dos</span><span class="sp" style="flex:1"></span>
-      <button class="btn ghost sm" data-act="rules">Cómo se juega</button>
+      <span class="sp" style="flex:1"></span>
+      <button class="btn ghost sm" data-act="rules">Reglas</button>
       <button class="iconbtn" data-act="snd" aria-label="Sonido"><svg class="ic sndic"><use href="#i-snd"/></svg></button>
     </claude-header>
     <div class="hero">
       <h1 class="logo"><span>BOTICA</span><span class="b">PIRATA</span></h1>
-      <div class="kana">ボティカ・ピラータ</div>
       <div class="fan" id="fan" aria-hidden="true"></div>
     </div>
     <div class="panel who">
       <div>
-        <label for="nameIn">Tu nombre en la mesa</label>
-        <input type="text" id="nameIn" maxlength="14" autocomplete="off" placeholder="Escribí tu nombre">
+        <label for="nameIn">Tu nombre</label>
+        <input type="text" id="nameIn" maxlength="14" autocomplete="off">
         <span class="note" id="nameErr"></span>
       </div>
       <div>
-        <label id="emLbl">Tu emblema</label>
+        <label id="emLbl">Emblema</label>
         <div class="ems" id="ems" role="group" aria-labelledby="emLbl"></div>
       </div>
     </div>
     <div class="modes">
-      <button class="mode" data-act="mode" data-mode="online"><span class="badge">2</span><span><b>Dos celulares</b><small>Cada quien ve solo su mano. Abran este mismo link en los dos.</small><small class="hint" id="tableHint"></small></span></button>
-      <button class="mode" data-act="mode" data-mode="hot"><span class="badge">1</span><span><b>Un solo celular</b><small>Se lo pasan por turnos; las cartas se tapan al pasarlo.</small></span></button>
-      <button class="mode" data-act="mode" data-mode="bot"><span class="badge"><svg class="ic" style="width:26px;height:26px"><use href="#i-gato"/></svg></span><span><b>Contra el Capitán Jengibre</b><small>Práctica contra la máquina.</small></span></button>
+      <button class="mode" data-act="mode" data-mode="online"><span class="badge">2</span><span><b>Dos celulares</b><small class="hint" id="tableHint"></small></span></button>
+      <button class="mode" data-act="mode" data-mode="hot"><span class="badge">1</span><span><b>Un solo celular</b></span></button>
+      <button class="mode" data-act="mode" data-mode="bot"><span class="badge"><svg class="ic" style="width:26px;height:26px"><use href="#i-gato"/></svg></span><span><b>Contra la máquina</b></span></button>
     </div>
     <div class="seg" id="segHome" role="group" aria-label="Rondas para ganar"></div>
     <div class="opts" id="optsHome"></div>
-    <button class="btn gold" id="resumeBtn" data-act="resume" hidden>Continuar la partida guardada</button>
+    <button class="btn gold" id="resumeBtn" data-act="resume" hidden>Continuar partida</button>
   </section>
 
   <section id="lobby" class="screen" hidden></section>
   <section id="game" class="screen" hidden></section>
   <div id="overlay"></div>
-  <div id="cutin" aria-hidden="true"><div class="band"><span class="kana"></span><strong></strong><em></em></div></div>
+  <div id="cutin" aria-hidden="true"><div class="band"><strong></strong><em></em></div></div>
   <div id="live" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 </div>
 
@@ -401,19 +406,19 @@ function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 
    Each round both players are offered the same few powers and keep one (up to 3 each).
    Active ones work once per round, on your own turn; passive ones are always on. */
 const POW = {
-  escudo:   { n: 'Escudo',       ic: 'p-escudo',   d: 'Anula los +2 y +4 que te tiraron: no robás nada y seguís jugando.', tip: 'Guardalo para cuando te tiren un +2 o un +4.' },
-  catalejo: { n: 'Catalejo',     ic: 'p-catalejo', d: 'Mirás las cartas de la otra persona.', tip: 'Usalo en tu turno, antes de tirar.' },
-  nueva:    { n: 'Mano nueva',   ic: 'i-R',        d: 'Cambiás todas tus cartas por otras del mazo.', tip: 'Sirve cuando no tenés nada bueno para tirar.' },
-  doble:    { n: 'Turno doble',  ic: 'p-doble',    d: 'La otra persona pierde su próximo turno: jugás dos veces seguidas.', tip: 'Usalo en tu turno, antes de tirar tu carta.' },
-  libre:    { n: 'Carta libre',  ic: 'p-libre',    d: 'Tirás cualquier carta, aunque no combine con la de la mesa.', tip: 'Usalo en tu turno y después tocá la carta que quieras.' },
-  regalo:   { n: 'Regalo',       ic: 'p-regalo',   d: 'Le pasás una carta tuya, elegida al azar, a la otra persona.', tip: 'Necesitás tener 3 cartas o más.' },
-  pincel:   { n: 'Pincel',       ic: 'p-pincel',   d: 'Cambiás el color que manda sin gastar una carta.', tip: 'Usalo en tu turno y elegí el color que más tenés.' },
-  sietes:   { n: 'Sietes locos', ic: 'p-sietes',   pas: 1, d: 'Tus 7 se pueden tirar sobre cualquier color.' },
-  chica:    { n: 'Mano chica',   ic: 'p-chica',    pas: 1, d: 'Empezás cada ronda con 6 cartas en vez de 7.' },
-  piel:     { n: 'Piel dura',    ic: 'p-piel',     pas: 1, d: 'Cuando te tiran +2 o +4, robás solo la mitad.' },
-  loro:     { n: 'Loro',         ic: 'i-snd',      pas: 1, d: 'El loro avisa ¡ÚLTIMA! por vos: nunca te pueden pescar.' },
-  polvora:  { n: 'Pólvora',      ic: 'p-polvora',  pas: 1, d: 'Tus +2 hacen robar 3 cartas en vez de 2.' },
-  sos:      { n: 'Salvavidas',   ic: 'p-sos',      d: 'Devolvés al mazo 4 cartas tuyas elegidas al azar.', tip: 'Te llegó porque juntaste 10 cartas. Vale por una sola vez.' }
+  escudo:   { n: 'Escudo',       ic: 'p-escudo',   d: 'Anula el +2 o +4 que te tiraron.' },
+  doble:    { n: 'Turno triple', ic: 'p-doble',    d: 'Jugás 3 veces seguidas.' },
+  libre:    { n: 'Carta libre',  ic: 'p-libre',    d: 'Tirás cualquier carta.' },
+  regalo:   { n: 'Regalo',       ic: 'p-regalo',   d: 'Le pasás una carta tuya al azar.' },
+  nueva:    { n: 'Mano nueva',   ic: 'i-R',        d: 'Cambiás tu mano por otra con una carta menos.' },
+  canon:    { n: 'Cañonazo',     ic: 'p-canon',    d: 'Tu rival roba 2.' },
+  sietes:   { n: 'Sietes locos', ic: 'p-sietes',   pas: 1, d: 'Tus 7 van sobre cualquier color y jugás de nuevo.' },
+  chica:    { n: 'Mano chica',   ic: 'p-chica',    pas: 1, d: 'Empezás con 5 cartas.' },
+  piel:     { n: 'Piel dura',    ic: 'p-piel',     pas: 1, d: 'Con +2 y +4 robás la mitad y no perdés el turno.' },
+  loro:     { n: 'Loro',         ic: 'i-snd',      pas: 1, d: 'Avisa ¡ÚLTIMA! por vos y tu rival roba 1.' },
+  polvora:  { n: 'Pólvora',      ic: 'p-polvora',  pas: 1, d: 'Tus +2 y +4 hacen robar 2 más.' },
+  catalejo: { n: 'Catalejo',     ic: 'p-catalejo', pas: 1, d: 'Ves las cartas de tu rival.' },
+  sos:      { n: 'Salvavidas',   ic: 'p-sos',      d: 'Devolvés 4 cartas al mazo.' }
 };
 const PKEYS = Object.keys(POW).filter(k => k !== 'sos');
 const MAXPW = 3, SOS_AT = 10;
@@ -421,7 +426,7 @@ const has = (S, p, k) => S.pw[p].includes(k);
 function freshTable(e){
   return { e: e || 0, v: 0, n: 0, ph: 'lobby', seats: [null, null], target: 3, h: ['', ''], dr: '', di: '', col: 'm', turn: 0, pend: 0, pk: '',
            drawn: false, called: [0, 0], unc: -1, wins: [0, 0], pts: [0, 0], rnd: 0, first: 0, rw: -1, rp: 0, ev: { i: 0, k: '' },
-           pwOn: 1, stake: '', mn: 0, pw: [[], []], used: [[], []], offer: [], ofx: -1, pick: ['', ''], sos: [0, 0], free: -1, skip: -1, peek: -1 };
+           pwOn: 1, stake: '', mn: 0, pw: [[], []], used: [[], []], offer: [], ofx: -1, pick: ['', ''], sos: [0, 0], free: -1, skip: -1, skn: 0 };
 }
 function canPlay(S, c, p){
   const t = S.di.slice(-2);
@@ -462,39 +467,47 @@ function points(h){ return cards(h).reduce((a, c) => a + (isNum(c) ? +c[1] : c[0
 const owe = (S, p) => has(S, p, 'piel') ? Math.ceil(S.pend / 2) : S.pend;
 function dealRound(S){
   const d = shuffle(buildDeck());
-  S.h = [0, 1].map(p => d.splice(0, has(S, p, 'chica') ? 6 : 7).join(''));
+  S.h = [0, 1].map(p => d.splice(0, has(S, p, 'chica') ? 5 : 7).join(''));
   const k = d.findIndex(c => c[0] !== 'w' && isNum(c));
   const start = d.splice(k, 1)[0];
   S.dr = d.join(''); S.di = start; S.col = start[0]; S.turn = S.first; S.pend = 0; S.pk = ''; S.drawn = false;
   S.called = [0, 0]; S.unc = -1; S.ph = 'play'; S.rw = -1; S.rp = 0;
-  S.used = [[], []]; S.sos = [0, 0]; S.free = -1; S.skip = -1; S.peek = -1; S.offer = []; S.ofx = -1; S.pick = ['', ''];
+  S.used = [[], []]; S.sos = [0, 0]; S.free = -1; S.skip = -1; S.skn = 0; S.offer = []; S.ofx = -1; S.pick = ['', ''];
 }
-/* Seat p's turn is over. Turno doble makes the other seat miss it instead. */
+/* Seat p's turn is over. Turno triple makes the other seat miss its next two turns instead. */
 function endTurn(S, p){
   const o = other(p); S.drawn = false;
-  if (S.skip === o && S.pend === 0) S.skip = -1; else S.turn = o;
+  if (S.skip === o && S.pend === 0) { if (--S.skn <= 0) { S.skip = -1; S.skn = 0; } } else S.turn = o;
 }
-/* Seat p's hand changed size: keep the "last card" call honest. */
+/* Seat p's hand changed size: keep the "last card" call honest. True when the Loro called it (the rival draws 1). */
 function lastCard(S, p){
-  if (cnt(S.h[p]) === 1) { if (has(S, p, 'loro')) { S.called[p] = 1; if (S.unc === p) S.unc = -1; } else if (!S.called[p]) S.unc = p; }
-  else { S.called[p] = 0; if (S.unc === p) S.unc = -1; }
+  if (cnt(S.h[p]) === 1) {
+    if (has(S, p, 'loro')) {
+      const o = other(p); S.called[p] = 1; if (S.unc === p) S.unc = -1;
+      if (!take(S, o, 1)) return false;
+      S.called[o] = 0; if (S.unc === o) S.unc = -1;
+      return true;
+    }
+    if (!S.called[p]) S.unc = p;
+  } else { S.called[p] = 0; if (S.unc === p) S.unc = -1; }
+  return false;
 }
 /* Why seat p cannot use power k right now ('' when it can). Shown to the player as is. */
 function powWhy(S, p, k){
-  if (S.ph !== 'play' || !S.pwOn) return 'La ronda no está en juego.';
+  if (S.ph !== 'play' || !S.pwOn) return 'La ronda terminó.';
   if (k === 'sos') { if (S.sos[p] !== 1) return 'Ya lo usaste.'; }
   else {
     if (!POW[k] || !has(S, p, k)) return 'No tenés ese poder.';
-    if (POW[k].pas) return 'Funciona solo, no hace falta tocarlo.';
-    if (S.used[p].includes(k)) return 'Ya lo usaste en esta ronda. Vuelve en la próxima.';
+    if (POW[k].pas) return 'Funciona solo.';
+    if (S.used[p].includes(k)) return 'Ya lo usaste en esta ronda.';
   }
   if (S.turn !== p) return 'Se usa en tu turno.';
-  if (k === 'escudo') return S.pend ? '' : 'Sirve cuando te tiran un +2 o un +4.';
-  if (S.pend) return 'Primero resolvé el +' + S.pend + ' que te tiraron.';
-  if (S.drawn) return 'Ya robaste: tirá esa carta o tocá Pasar.';
-  if (k === 'regalo' && cnt(S.h[p]) < 3) return 'Necesitás tener 3 cartas o más.';
-  if (k === 'sos' && cnt(S.h[p]) < 6) return 'Necesitás tener 6 cartas o más.';
-  if (k === 'libre' && S.free === p) return 'Ya está activo: tocá cualquier carta.';
+  if (k === 'escudo') return S.pend ? '' : 'Solo contra un +2 o +4.';
+  if (S.pend) return 'Primero resolvé el +' + S.pend + '.';
+  if (S.drawn) return 'Ya robaste.';
+  if ((k === 'regalo' || k === 'nueva') && cnt(S.h[p]) < 3) return 'Necesitás 3 cartas o más.';
+  if (k === 'sos' && cnt(S.h[p]) < 6) return 'Necesitás 6 cartas o más.';
+  if (k === 'libre' && S.free === p) return 'Ya está activo.';
   return '';
 }
 /* Returns the next state, or null if the action is not allowed. p = seat acting. */
@@ -550,17 +563,19 @@ function reduce(S0, a, p){
       [a.i, a.j].filter(x => x != null).sort((x, y) => y - x).forEach(x => hand.splice(x, 1));
       S.h[p] = hand.join(''); S.di += c + c2; S.col = top[0] === 'w' ? a.col : top[0]; S.drawn = false;
       if (S.free === p) S.free = -1;
-      if (S.peek === p) S.peek = -1;
       if (S.unc === o) S.unc = -1;
-      if (c[1] === 'D') { S.pend += has(S, p, 'polvora') ? 3 : 2; S.pk = 'D'; } else if (c[1] === 'X') { S.pend += 4; S.pk = 'X'; }
+      let add = 0;
+      if (c[1] === 'D' || c[1] === 'X') { add = (c[1] === 'D' ? 2 : 4) + (has(S, p, 'polvora') ? 2 : 0); S.pend += add; S.pk = c[1]; }
       if (!hand.length) {
         if (S.pend) { take(S, o, owe(S, o)); S.pend = 0; S.pk = ''; }
         S.rp = points(S.h[o]); S.wins[p]++; S.pts[p] += S.rp; S.rw = p; S.unc = -1;
         S.ph = S.wins[p] >= S.target ? 'match' : 'round'; ev = { k: 'win', p, c: top, d: c2 ? c : '' };
       } else {
-        if (c[1] !== 'S' && c[1] !== 'R') endTurn(S, p);
-        lastCard(S, p);
-        ev = { k: 'play', p, c: top, d: c2 ? c : '' };
+        const again = c[1] === 'S' || c[1] === 'R' || (c[1] === '7' && has(S, p, 'sietes'));   // Sietes locos: a 7 plays again
+        if (!again) endTurn(S, p);
+        const l = lastCard(S, p);
+        ev = { k: 'play', p, c: top, d: c2 ? c : '', n: add };
+        if (l) ev.l = 1;
       }
       break;
     }
@@ -568,8 +583,10 @@ function reduce(S0, a, p){
       if (S.ph !== 'play' || S.turn !== p || S.drawn) return null;
       if (S.unc === o) S.unc = -1;
       if (S.free === p) S.free = -1;
-      if (S.peek === p) S.peek = -1;
-      if (S.pend > 0) { const n = take(S, p, owe(S, p)); S.pend = 0; S.pk = ''; S.turn = o; ev = { k: 'eat', p, n }; }
+      if (S.pend > 0) {
+        const n = take(S, p, owe(S, p)), keep = has(S, p, 'piel');          // Piel dura keeps the turn
+        S.pend = 0; S.pk = ''; if (!keep) S.turn = o; ev = { k: 'eat', p, n, keep: keep ? 1 : 0 };
+      }
       else {
         const n = take(S, p, 1);
         if (!n) { endTurn(S, p); ev = { k: 'pass', p }; }
@@ -580,22 +597,20 @@ function reduce(S0, a, p){
       break;
     case 'pass':
       if (S.ph !== 'play' || S.turn !== p || !S.drawn) return null;
-      if (S.peek === p) S.peek = -1;
       endTurn(S, p); if (S.unc === o) S.unc = -1; ev = { k: 'pass', p }; break;
     case 'pow': {
       const k = a.k;
       if (powWhy(S, p, k)) return null;
       ev = { k: 'pow', p, w: k };
       if (k === 'escudo') { ev.n = S.pend; S.pend = 0; S.pk = ''; }
-      else if (k === 'catalejo') S.peek = p;
-      else if (k === 'doble') S.skip = o;
+      else if (k === 'doble') { S.skip = o; S.skn = 2; }
       else if (k === 'libre') S.free = p;
-      else if (k === 'pincel') { if (!SUITS.includes(a.col) || a.col === S.col) return null; S.col = a.col; ev.col = a.col; }
+      else if (k === 'canon') { ev.n = take(S, o, 2); S.called[o] = 0; if (S.unc === o) S.unc = -1; }
       else if (k === 'nueva') {
-        const old = cards(S.h[p]); S.h[p] = '';
-        const got = take(S, p, old.length);
-        if (got < old.length) S.h[p] += old.splice(0, old.length - got).join('');     // the deck ran short: keep some of the old ones
-        S.dr = shuffle(cards(S.dr).concat(old)).join(''); ev.n = got;
+        const old = cards(S.h[p]), want = old.length - 1; S.h[p] = '';
+        const got = take(S, p, want);
+        if (got < want) S.h[p] += old.splice(0, want - got).join('');                 // the deck ran short: keep some of the old ones
+        S.dr = shuffle(cards(S.dr).concat(old)).join(''); ev.n = cnt(S.h[p]);
       }
       else if (k === 'regalo') {
         const hand = cards(S.h[p]); const c = hand.splice(rnd(hand.length), 1)[0];
@@ -650,12 +665,13 @@ function sane(g){
       wins: pair(s.wins), pts: pair(s.pts), rnd: num(s.rnd) ? s.rnd | 0 : 0, first: s.first === 1 ? 1 : 0, rw: s.rw === 0 ? 0 : s.rw === 1 ? 1 : -1, rp: num(s.rp) ? s.rp | 0 : 0,
       ev: { i: num(e.i) ? e.i | 0 : 0, k: String(e.k || '').slice(0, 8), p: e.p === 1 ? 1 : 0, o: e.o === 1 ? 1 : 0,
             c: cs(e.c) && e.c.length === 2 ? e.c : '', n: num(e.n) ? e.n | 0 : 0, keep: e.keep ? 1 : 0,
-            d: cs(e.d) && e.d.length === 2 ? e.d : '', w: POW[e.w] ? String(e.w) : '', col: SUITS.includes(e.col) ? e.col : '', s: e.s === 1 ? 1 : e.s === 2 ? 2 : 0 },
+            d: cs(e.d) && e.d.length === 2 ? e.d : '', w: POW[e.w] ? String(e.w) : '', col: SUITS.includes(e.col) ? e.col : '', s: e.s === 1 ? 1 : e.s === 2 ? 2 : 0, l: e.l ? 1 : 0 },
       pwOn: s.pwOn === 0 ? 0 : 1, stake: typeof s.stake === 'string' ? s.stake.slice(0, 40) : '', mn: num(s.mn) ? s.mn | 0 : 0,
       pw: two(s.pw, x => keys(x, MAXPW)), used: two(s.used, x => keys(x, MAXPW)), offer: keys(s.offer, 4), ofx: seat(s.ofx),
       pick: two(s.pick, x => PKEYS.includes(x) ? x : ''), sos: two(s.sos, x => x === 1 ? 1 : x === 2 ? 2 : 0),
-      free: seat(s.free), skip: seat(s.skip), peek: seat(s.peek)
+      free: seat(s.free), skip: seat(s.skip), skn: 0
     };
+    if (out.skip >= 0) out.skn = s.skn === 2 ? 2 : 1;
     if (out.ph === 'draft' && out.offer.length < 3) return null;
     if (out.ph !== 'lobby' && (!out.seats[0] || !out.seats[1])) return null;
     if (out.ph === 'play' && out.di.length < 2) return null;
@@ -911,19 +927,19 @@ function netStatus(){
   if (PLAIN) {
     if (!code) return { k: 'wait', t: 'Todavía no hay sala' };
     const n = peerIds().length;
-    if (n) return { k: 'on', t: 'Sala conectada · ' + (n + 1) + ' dispositivos' };
-    if (linkUp()) return { k: 'wait', t: 'Sala abierta · falta que entre el otro celular' };
-    if (pjState === 'off' && mqFail) return { k: 'off', t: 'No se pudo cargar la conexión. Revisá internet y recargá la página.' };
-    return { k: 'wait', t: 'Conectando la sala…' };
+    if (n) return { k: 'on', t: 'Conectados: ' + (n + 1) };
+    if (linkUp()) return { k: 'wait', t: 'Esperando al otro celular' };
+    if (pjState === 'off' && mqFail) return { k: 'off', t: 'Sin conexión. Recargá la página.' };
+    return { k: 'wait', t: 'Conectando…' };
   }
-  if (room === undefined || (room === null && db === undefined)) return { k: 'wait', t: 'Conectando la mesa…' };
+  if (room === undefined || (room === null && db === undefined)) return { k: 'wait', t: 'Conectando…' };
   if (room) {
     const n = peersNow.length;
     if (!room.connected()) return { k: 'wait', t: 'Reconectando…' };
-    return n ? { k: 'on', t: 'Mesa conectada · ' + (n + 1) + ' dispositivos acá' } : { k: 'wait', t: 'Mesa lista · falta que abra el otro celular' };
+    return n ? { k: 'on', t: 'Conectados: ' + (n + 1) } : { k: 'wait', t: 'Esperando al otro celular' };
   }
-  if (db) return { k: 'on', t: 'Mesa conectada (más lenta: las jugadas pueden tardar unos segundos)' };
-  return { k: 'off', t: 'Este dispositivo no pudo conectarse a la mesa' };
+  if (db) return { k: 'on', t: 'Conectados (lento)' };
+  return { k: 'off', t: 'Sin conexión' };
 }
 const online = () => PLAIN ? !!code && linkUp() : !!(room || db);
 const oppHere = () => { const S = O, m = me(); if (m < 0 || !S.seats[other(m)]) return false; const id = S.seats[other(m)].id; return PLAIN ? peerIds().includes(id) : peersNow.some(p => p.presence && p.presence.id === id); };
@@ -932,8 +948,8 @@ function hint(){
   const el = $('#tableHint'); if (!el) return;
   const a = O.seats[0], b = O.seats[1]; let t = '';
   if (O.ph === 'lobby') { const w = a || b; if (w && w.id !== ID && !(a && b)) t = w.name + ' ya está en la mesa.'; }
-  else if (a && b) t = 'Hay una partida en curso: ' + a.name + ' y ' + b.name + '.';
-  if (!t && PLAIN && code) t = 'Sala ' + code + ' lista para entrar.';
+  else if (a && b) t = 'Partida en curso: ' + a.name + ' y ' + b.name + '.';
+  if (!t && PLAIN && code) t = 'Sala ' + code;
   el.textContent = t;
 }
 
@@ -956,7 +972,7 @@ let coverT = 0, botT = 0, catchT = 0, whyT = 0;
 function changed(mine){
   const S = cur(), m = me(), ev = S.ev || {};
   if (ev.i !== U.seen) {
-    const first = U.seen === -1; U.seen = ev.i; U.why = ''; U.shake = -1;
+    const first = U.seen === -1; U.seen = ev.i; U.why = ''; U.shake = -1; U.peekOpen = false;
     if (!first) effects(S, ev, m);
     if (S.unc !== -1 && S.unc !== m && U.mode !== 'hot') { U.catchAt = Date.now() + 2200; setTimeout(render, 2260); }
     if (U.mode === 'hot') {
@@ -966,12 +982,11 @@ function changed(mine){
       else if (S.ph === 'play' && S.turn !== U.viewAs && !U.cover)
         coverT = setTimeout(() => { U.viewAs = cur().turn; U.cover = true; render(); }, ev.k === 'draw' || ev.k === 'eat' ? 1500 : 700);
     }
-    if (ev.k === 'offer' || ev.k === 'picked') U.sel = '';
-    if (ev.k === 'pow' && ev.w === 'catalejo' && ev.p === me()) U.peekOpen = true;
+    if (ev.k === 'offer' || (ev.k === 'picked' && U.mode === 'hot')) U.sel = '';        // the rival choosing must not undo my selection
     if (U.mode === 'bot') botPlan(S);
   }
   if (S.ph !== 'play') { U.picking = null; U.dbl = null; U.pwi = null; }
-  if (S.ph !== 'play' || S.peek !== me()) U.peekOpen = false;
+  if (S.ph !== 'play') U.peekOpen = false;
   if (S.ph === 'match') histRecord(S);
   /* Two phones can pick at the same instant and one pick overwrites the other: send mine again. */
   if (U.mode === 'online' && S.ph === 'draft' && m >= 0 && !S.pick[m] && U.myPick && U.myPick.id === draftId(S)) {
@@ -980,47 +995,34 @@ function changed(mine){
   }
   render();
 }
-function powLine(S, ev){
-  const who = nameOf(S, ev.p), opp = nameOf(S, other(ev.p));
-  switch (ev.w) {
-    case 'escudo': return who + ' anuló el +' + ev.n;
-    case 'catalejo': return who + ' mira las cartas de ' + opp;
-    case 'nueva': return who + ' cambió toda su mano';
-    case 'doble': return opp + ' pierde su próximo turno';
-    case 'libre': return who + ' puede tirar cualquier carta';
-    case 'regalo': return who + ' le pasó una carta a ' + opp;
-    case 'pincel': return 'Ahora manda ' + SUIT[S.col];
-    case 'sos': return who + ' devolvió ' + ev.n + ' cartas al mazo';
-    default: return '';
-  }
-}
 function effects(S, ev, m){
-  const who = nameOf(S, ev.p); let shown = false;
-  const cut = (c, t, sub, kana) => { shown = true; cutin(c, t, sub, kana); };
+  const who = nameOf(S, ev.p), opp = nameOf(S, other(ev.p)); let wait = 0;
+  const cut = (c, t, sub) => { if (wait) setTimeout(() => cutin(c, t, sub), wait); else cutin(c, t, sub); wait += 1350; };
   if (ev.k === 'play' || ev.k === 'win') {
-    const v = ev.c[1];
-    if (v === 'S') cut('var(--' + col(ev.c) + ')', '¡SALTO!', who + ' juega de nuevo', 'スキップ');
-    else if (v === 'R') cut('var(--' + col(ev.c) + ')', '¡REVERSA!', 'El turno vuelve a ' + who, 'リバース');
-    else if (v === 'D') cut('var(--' + col(ev.c) + ')', has(S, ev.p, 'polvora') ? '¡ROBA 3!' : '¡ROBA 2!', S.pend > 3 ? 'Van ' + S.pend + ' acumuladas' : 'Respondé con +2 o +4, o robá', 'ドン!');
-    else if (v === 'X') cut('var(--veneno)', '¡ROBA 4!', (S.pend > 4 ? 'Van ' + S.pend + ' acumuladas · ' : '') + 'Ahora manda ' + SUIT[S.col], 'ドドン!');
-    else if (v === 'W') cut('var(--gold)', '¡COMODÍN!', 'Ahora manda ' + SUIT[S.col], 'キラッ');
-    else if (ev.d && ev.k !== 'win') cut('var(--' + col(ev.c) + ')', '¡DOBLE!', who + ' tiró dos cartas juntas', 'ダブル');
+    const v = ev.c[1], kc = 'var(--' + col(ev.c) + ')';
+    if (v === 'S') cut(kc, '¡SALTO!');
+    else if (v === 'R') cut(kc, '¡REVERSA!');
+    else if (v === 'D' || v === 'X') cut(v === 'X' ? 'var(--veneno)' : kc, '¡ROBA ' + (ev.n || (v === 'X' ? 4 : 2)) + '!', S.pend > ev.n ? 'Van ' + S.pend : '');
+    else if (v === 'W') cut('var(--' + ({ m: 'marea', h: 'hierba', t: 'tesoro', f: 'farol' }[S.col]) + ')', '¡' + SUIT[S.col].toUpperCase() + '!');
+    else if (v === '7' && ev.k !== 'win' && S.turn === ev.p && has(S, ev.p, 'sietes')) cut(kc, '¡SIETE LOCO!');
+    else if (ev.d && ev.k !== 'win') cut(kc, '¡DOBLE!');
     if (ev.k === 'win') sfx.win(); else if (isNum(ev.c) && !ev.d) sfx.play(); else sfx.special();
-  } else if (ev.k === 'call') { cut('var(--coral)', '¡ÚLTIMA!', 'A ' + who + ' le queda una carta', 'ラスト!'); sfx.special(); }
-  else if (ev.k === 'catch') { cut('var(--veneno)', '¡TE PESQUÉ!', nameOf(S, ev.o) + ' no avisó y roba 2', 'バレた!'); sfx.bad(); }
-  else if (ev.k === 'pow' && POW[ev.w]) { cut(ev.w === 'sos' ? 'var(--coral)' : 'var(--gold)', '¡' + POW[ev.w].n.toUpperCase() + '!', powLine(S, ev), 'パワー'); sfx.special(); }
+  } else if (ev.k === 'call') { cut('var(--coral)', '¡ÚLTIMA!', who); sfx.special(); }
+  else if (ev.k === 'catch') { cut('var(--veneno)', '¡TE PESQUÉ!', nameOf(S, ev.o) + ' roba 2'); sfx.bad(); }
+  else if (ev.k === 'pow' && POW[ev.w]) { cut(ev.w === 'sos' ? 'var(--coral)' : 'var(--gold)', '¡' + POW[ev.w].n.toUpperCase() + '!', ev.w === 'canon' ? opp + ' roba ' + ev.n : who); sfx.special(); }
   else if (ev.k === 'eat') sfx.bad();
   else if (ev.k === 'draw' || ev.k === 'pass' || ev.k === 'picked') sfx.draw();
   else if (ev.k === 'deal' || ev.k === 'offer') sfx.turn();
-  if (ev.s) { const t = nameOf(S, ev.s - 1) + ' juntó ' + SOS_AT + ' cartas y recibe ayuda'; setTimeout(() => cutin('var(--coral)', '¡SALVAVIDAS!', t, 'ヘルプ'), shown ? 1350 : 0); }
+  if (ev.l) cut('var(--coral)', '¡ÚLTIMA!', opp + ' roba 1');
+  if (ev.s) cut('var(--coral)', '¡SALVAVIDAS!', nameOf(S, ev.s - 1));
   if (S.ph === 'play' && S.turn === m && ev.p !== m && U.mode !== 'hot') { sfx.turn(); try { navigator.vibrate && navigator.vibrate(40); } catch (_) {} }
-  const live = $('#live'); if (live) live.textContent = evText(S, m).replace(/<[^>]+>/g, '');
+  const live = $('#live'); if (live) live.textContent = evText(S, m, true).replace(/<[^>]+>/g, '');
 }
 const col = c => ({ m: 'marea', h: 'hierba', t: 'tesoro', f: 'farol' }[c[0]] || 'veneno');
-function cutin(color, title, sub, kana){
+function cutin(color, title, sub){
   const el = $('#cutin'); el.classList.remove('go'); void el.offsetWidth;
   el.querySelector('.band').style.setProperty('--kc', color);
-  el.querySelector('strong').textContent = title; el.querySelector('em').textContent = sub; el.querySelector('.kana').textContent = kana;
+  el.querySelector('strong').textContent = title; el.querySelector('em').textContent = sub || '';
   el.classList.add('go'); clearTimeout(cutin.t); cutin.t = setTimeout(() => el.classList.remove('go'), 1300);
 }
 
@@ -1045,14 +1047,14 @@ function histLine(S){
   const r = histGet(k); if (!r.w && !r.l) return '';
   const a = histSeat(), b = other(a);
   let t = 'Historial: ' + esc(nameOf(S, a)) + ' <b>' + r.w + ' – ' + r.l + '</b> ' + esc(nameOf(S, b)) + '.';
-  if (Math.abs(r.s) >= 2) t += ' ' + esc(nameOf(S, r.s > 0 ? a : b)) + ' lleva ' + Math.abs(r.s) + ' seguidas.';
+  if (Math.abs(r.s) >= 2) t += ' Racha de ' + esc(nameOf(S, r.s > 0 ? a : b)) + ': ' + Math.abs(r.s) + '.';
   return t;
 }
 
 /* ================= bot ================= */
 function botPlan(S){
   clearTimeout(botT); clearTimeout(catchT);
-  if (S.ph === 'draft') { if (!S.pick[1]) botT = setTimeout(() => { const T = L; if (U.mode === 'bot' && T.ph === 'draft' && !T.pick[1]) { const opts = T.offer.filter((k, i) => i < 3 || T.ofx === 1); act({ t: 'pick', k: opts[rnd(opts.length)] }, 1); } }, 900); return; }
+  if (S.ph === 'draft') { if (!S.pick[1]) botT = setTimeout(() => { const T = L; if (U.mode === 'bot' && T.ph === 'draft' && !T.pick[1]) { const all = T.offer.filter((k, i) => i < 3 || T.ofx === 1), good = all.filter(k => k !== 'catalejo'), opts = good.length ? good : all; act({ t: 'pick', k: opts[rnd(opts.length)] }, 1); } }, 900); return; }
   if (S.ph !== 'play') return;
   let wait = 900 + rnd(700);
   if (S.unc === 1) wait += 2300;
@@ -1071,15 +1073,15 @@ function botMove(){
   if (S.pwOn) {
     if (S.pend && !opts.length && can('escudo')) return void act({ t: 'pow', k: 'escudo' }, 1);
     if (can('sos')) return void act({ t: 'pow', k: 'sos' }, 1);
-    if (!opts.length && !S.pend && !S.drawn) {
-      if (can('libre') && hand.some(isNum)) return void act({ t: 'pow', k: 'libre' }, 1);
-      const t = tally(-1), b = bestCol(t);
-      if (can('pincel') && t[b] > 0 && b !== S.col) return void act({ t: 'pow', k: 'pincel', col: b }, 1);
-      if (can('nueva') && hand.length >= 4) return void act({ t: 'pow', k: 'nueva' }, 1);
+    if (!S.pend && !S.drawn) {
+      if (!opts.length) {
+        if (can('libre') && hand.some(isNum)) return void act({ t: 'pow', k: 'libre' }, 1);
+        if (can('nueva') && hand.length >= 4) return void act({ t: 'pow', k: 'nueva' }, 1);
+      }
+      if (can('canon') && (cnt(S.h[0]) <= 3 || luck(.35))) return void act({ t: 'pow', k: 'canon' }, 1);
+      if (opts.length && can('regalo') && luck(.5)) return void act({ t: 'pow', k: 'regalo' }, 1);
+      if (opts.length > 1 && can('doble') && luck(.6)) return void act({ t: 'pow', k: 'doble' }, 1);
     }
-    if (opts.length && can('regalo') && luck(.5)) return void act({ t: 'pow', k: 'regalo' }, 1);
-    if (opts.length > 1 && can('doble') && luck(.6)) return void act({ t: 'pow', k: 'doble' }, 1);
-    if (can('catalejo') && luck(.25)) return void act({ t: 'pow', k: 'catalejo' }, 1);
   }
   if (!opts.length) { act({ t: S.drawn ? 'pass' : 'draw' }, 1); return; }
   const few = cnt(S.h[0]) <= 3;
@@ -1117,57 +1119,39 @@ function cardName(c){
 }
 const avatar = (S, p, cls) => '<span class="av ' + (p ? 'p1 ' : '') + (cls || '') + '">' + use(EM_ICON[(S.seats[p] && S.seats[p].em) || 'ancla'], '') + '</span>';
 const pico = (k, cls) => '<span class="pi ' + (POW[k].pas ? 'pas ' : k === 'sos' ? 'sos ' : '') + (cls || '') + '">' + use(POW[k].ic, '') + '</span>';
-const powTag = k => k === 'sos' ? 'Ayuda de emergencia · un solo uso' : POW[k].pas ? 'Siempre activo' : 'Se usa 1 vez por ronda';
-function evText(S, m){
+const powTag = k => POW[k].pas ? 'Siempre' : '1 uso';
+function evText(S, m, full){
   const e = S.ev || {}; const hot = U.mode === 'hot';
-  const sub = (p, vos, el) => (!hot && p === m) ? vos : esc(nameOf(S, p)) + ' ' + el;
-  const o = other(e.p), opp = esc(nameOf(S, o)), mineO = !hot && o === m;
+  const mine = p => !hot && p === m, nm = p => esc(nameOf(S, p));
+  const o = other(e.p);
   let t = '';
   switch (e.k) {
-    case 'offer': t = 'Antes de repartir, cada quien elige un poder.'; break;
-    case 'picked': t = sub(e.p, 'Elegiste', 'eligió') + ' un poder.'; break;
-    case 'deal': t = 'Ronda ' + S.rnd + '. Empieza ' + esc(nameOf(S, S.turn)) + '.'; break;
-    case 'play': t = e.d ? sub(e.p, 'Tiraste', 'tiró') + ' dos cartas juntas: ' + esc(cardName(e.d)) + ' y ' + esc(cardName(e.c)) + '.'
-      : sub(e.p, 'Jugaste', 'jugó') + ' ' + esc(cardName(e.c)) + (e.c[0] === 'w' ? ' y eligió ' + SUIT[S.col] : '') + '.'; break;
-    case 'draw': t = sub(e.p, 'Robaste', 'robó') + ' una carta' + (e.keep ? (!hot && e.p === m ? '. Podés jugarla o pasar.' : '.') : ' y pasó el turno.'); break;
-    case 'eat': t = sub(e.p, 'Robaste ' + e.n + ' cartas y perdiste el turno.', 'robó ' + e.n + ' cartas y perdió el turno.'); break;
-    case 'pass': t = sub(e.p, 'Pasaste', 'pasó') + '.'; break;
-    case 'call': t = sub(e.p, 'Avisaste', 'avisó') + ' ¡ÚLTIMA!'; break;
-    case 'catch': t = sub(e.p, 'Pescaste', 'pescó') + ' a ' + esc(nameOf(S, e.o)) + ' sin avisar: roba 2.'; break;
+    case 'deal': if (full) t = 'Empieza ' + nm(S.turn) + '.'; break;
+    case 'play': if (full) t = nm(e.p) + ': ' + (e.d ? esc(cardName(e.d)) + ' y ' : '') + esc(cardName(e.c)) + (e.c[0] === 'w' ? ', ' + SUIT[S.col] : '') + '.'; break;
+    case 'call': if (full) t = nm(e.p) + ': ¡ÚLTIMA!'; break;
+    case 'draw': t = mine(e.p) ? (e.keep ? '' : 'Robaste.') : nm(e.p) + (e.keep ? ' robó.' : ' robó y pasó.'); break;
+    case 'eat': t = (mine(e.p) ? 'Robaste ' : nm(e.p) + ' robó ') + e.n + '.'; break;
+    case 'pass': t = mine(e.p) ? '' : nm(e.p) + ' pasó.'; break;
+    case 'catch': t = (mine(e.o) ? 'Robás' : nm(e.o) + ' roba') + ' 2.'; break;
     case 'pow': {
-      if (!POW[e.w]) break;
-      const d = { escudo: 'el +' + e.n + ' quedó anulado.',
-        catalejo: !hot && e.p === m ? 'estás viendo sus cartas.' : 'está mirando ' + (mineO ? 'tus cartas.' : 'las cartas de ' + opp + '.'),
-        nueva: 'cambió todas sus cartas por otras del mazo.', doble: mineO ? 'perdés tu próximo turno.' : opp + ' pierde su próximo turno.',
-        libre: 'la próxima carta puede ser cualquiera.', regalo: 'la carta ' + esc(cardName(e.c || 'm0')) + ' pasó a ' + (mineO ? 'tu mano.' : 'la mano de ' + opp + '.'),
-        pincel: 'ahora manda ' + SUIT[S.col] + '.', sos: e.n + ' cartas volvieron al mazo.' }[e.w];
-      t = sub(e.p, 'Usaste', 'usó') + ' <b>' + POW[e.w].n + '</b>: ' + d; break;
+      if (!POW[e.w] || (e.w === 'doble' && !full)) break;
+      const d = e.w === 'regalo' ? ': ' + esc(cardName(e.c || 'm0')) : e.w === 'canon' ? ': ' + (mine(o) ? 'robás ' : nm(o) + ' roba ') + e.n : '';
+      t = (mine(e.p) ? '' : nm(e.p) + ' usó ') + '<b>' + POW[e.w].n + '</b>' + d + '.'; break;
     }
   }
-  if (e.s) t += ' <b>' + esc(nameOf(S, e.s - 1)) + '</b> juntó ' + SOS_AT + ' cartas y recibe un Salvavidas.';
-  return t;
+  if (e.l) t += ' Loro: ' + (mine(o) ? 'robás' : nm(o) + ' roba') + ' 1.';
+  if (e.s) t += ' Salvavidas: ' + nm(e.s - 1) + '.';
+  return t.trim();
 }
-/* Plain-language reason a tapped card cannot be played, for people who do not know the rules by heart. */
+/* Why a tapped card cannot be played. */
 function whyNot(S, m, i){
-  const hand = cards(S.h[m]), c = hand[i], t = S.di.slice(-2);
+  const hand = cards(S.h[m]), c = hand[i];
   if (S.ph !== 'play') return '';
-  if (S.turn !== m) return 'Esperá: ahora juega ' + nameOf(S, S.turn) + '.';
-  if (S.pend) return 'Te tiraron +' + S.pend + ': solo sirve otro +2 o +4. Si no tenés, tocá Robar ' + owe(S, m) + '.';
-  if (S.drawn) return 'Ya robaste: solo podés tirar la carta nueva (la última) o tocar Pasar.';
-  if (hand.length === 1 && c && !isNum(c)) return 'No se puede terminar con una carta especial: tocá Robar.';
-  const sym = t[0] === 'w' ? '' : isNum(t) ? ', un ' + t[1] : t[1] === 'S' ? ', un Salto' : t[1] === 'R' ? ', una Reversa' : ', un +2';
-  return 'Esa no combina. Sirve una carta de color ' + SUIT[S.col] + sym + ' o un comodín.';
-}
-/* One short instruction for whoever is looking at the screen. */
-function tipText(S, m, myTurn, canMove){
-  if (S.ph === 'draft') return '';
-  if (S.ph !== 'play') return '';
-  if (!myTurn) return U.mode === 'hot' ? '' : 'Esperá su jugada';
-  if (S.pend) return canMove ? 'Tocá un +2 o +4 levantado, o Robar ' + owe(S, m) : (!powWhy(S, m, 'escudo') ? 'Usá tu Escudo o tocá Robar ' + owe(S, m) : 'No tenés +2 ni +4: tocá Robar ' + owe(S, m));
-  if (S.drawn) return 'Tocá la carta nueva para tirarla, o Pasar';
-  if (S.free === m) return 'Carta libre: tocá la carta que quieras';
-  if (cnt(S.h[m]) === 1 && !canMove && !isNum(S.h[m])) return 'Tu última carta es especial: tocá Robar';
-  return canMove ? 'Tocá una carta levantada para tirarla' : 'Ninguna carta combina: tocá Robar';
+  if (S.turn !== m) return 'Juega ' + nameOf(S, S.turn) + '.';
+  if (S.pend) return 'Solo +2 o +4.';
+  if (S.drawn) return 'Solo la carta que robaste.';
+  if (hand.length === 1 && c && !isNum(c)) return 'No se termina con una especial.';
+  return 'No combina.';
 }
 function render(){
   const S = cur();
@@ -1178,10 +1162,9 @@ function render(){
   if (U.screen === 'home') renderHome(); else if (lobby) renderLobby(); else renderGame();
   renderOverlay();
 }
-const stakeText = s => s ? 'El que pierde ' + esc(s) : 'Sin prenda';
 function optsHTML(pwOn, stake, pwAct){
-  return '<div class="seg"><span>Poderes</span><button data-act="' + pwAct + '" data-on="1" aria-pressed="' + !!pwOn + '">Con poderes</button><button data-act="' + pwAct + '" data-on="0" aria-pressed="' + !pwOn + '">Sin poderes</button></div>' +
-    '<div class="seg"><span>Prenda: <b>' + stakeText(stake) + '</b></span><button data-act="stake">' + (stake ? 'Cambiar' : 'Elegir') + '</button></div>';
+  return '<div class="seg"><span>Poderes</span><button data-act="' + pwAct + '" data-on="1" aria-pressed="' + !!pwOn + '">Sí</button><button data-act="' + pwAct + '" data-on="0" aria-pressed="' + !pwOn + '">No</button></div>' +
+    '<div class="seg"><span>Prenda' + (stake ? ': <b>' + esc(stake) + '</b>' : '') + '</span><button data-act="stake">' + (stake ? 'Cambiar' : 'Elegir') + '</button></div>';
 }
 function renderHome(){
   $('#ems').innerHTML = EMS.map(e => '<button class="em" data-act="em" data-em="' + e + '" aria-pressed="' + (P.em === e) + '" aria-label="' + EM_NAME[e] + '">' + use(EM_ICON[e], '') + '</button>').join('');
@@ -1191,14 +1174,14 @@ function renderHome(){
   document.querySelectorAll('.sndic use').forEach(u => u.setAttribute('href', P.snd ? '#i-snd' : '#i-mute'));
   hint();
 }
-const segHTML = (val, actName) => '<span>Gana quien llega a</span>' + [1, 3, 5].map(n => '<button data-act="' + actName + '" data-n="' + n + '" aria-pressed="' + (val === n) + '">' + n + '</button>').join('') + '<span>' + (val === 1 ? 'ronda' : 'rondas') + '</span>';
+const segHTML = (val, actName) => '<span>Rondas para ganar</span>' + [1, 3, 5].map(n => '<button data-act="' + actName + '" data-n="' + n + '" aria-pressed="' + (val === n) + '">' + n + '</button>').join('');
 function savedLocal(){ try { const j = JSON.parse(store.get('bp.local') || 'null'); const s = j && sane(j.L); return s && s.ph !== 'lobby' && s.ph !== 'match' && (j.mode === 'hot' || j.mode === 'bot') ? { mode: j.mode, L: s } : null; } catch (_) { return null; } }
 
 function renderLobby(){
   const S = O, st = netStatus(), mine = me(), el = $('#lobby');
   let h = '<div class="bar"><button class="btn ghost sm" data-act="home">‹ Inicio</button><span class="sp"></span>' + (PLAIN ? '' : '<claude-share></claude-share>') + '</div><h2>Mesa para dos</h2>';
   if (PLAIN && !code) {
-    h += '<div class="panel help"><p><b>Armá una sala</b> y pasale el link a la otra persona. Si ya te pasaron un código, entrá con ese.</p>' +
+    h += '<div class="panel help">' +
       '<button class="btn pri" data-act="mkroom">Crear sala</button>' +
       '<form class="join" data-form="join"><label for="codeIn">Código de sala</label><div class="row"><input class="tin" type="text" id="codeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"><button class="btn" type="submit">Entrar</button></div>' +
       '<span class="note">' + esc(U.note || '') + '</span></form></div>';
@@ -1221,17 +1204,13 @@ function renderLobby(){
     const ready = S.seats[0] && S.seats[1];
     const hl = ready && mine >= 0 ? histLine(S) : '';
     if (hl) h += '<div class="net">' + hl + '</div>';
-    h += '<button class="btn pri" data-act="deal"' + (ready && mine >= 0 ? '' : ' disabled') + '>' + (ready ? (mine >= 0 ? 'Empezar a jugar' : 'La mesa está completa') : 'Falta alguien en la mesa') + '</button>';
+    h += '<button class="btn pri" data-act="deal"' + (ready && mine >= 0 ? '' : ' disabled') + '>' + (ready ? (mine >= 0 ? 'Jugar' : 'Mesa completa') : 'Falta alguien') + '</button>';
   } else {
-    h += '<div class="panel help"><p><b>Hay una partida en curso</b> entre ' + esc(nameOf(S, 0)) + ' y ' + esc(nameOf(S, 1)) + ', y este dispositivo no está en ninguno de los dos lugares.</p>' +
+    h += '<div class="panel help"><p><b>Partida en curso</b> entre ' + esc(nameOf(S, 0)) + ' y ' + esc(nameOf(S, 1)) + '.</p>' +
       '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="claim" data-seat="0">Soy ' + esc(nameOf(S, 0)) + '</button><button class="btn sm" data-act="claim" data-seat="1">Soy ' + esc(nameOf(S, 1)) + '</button>' +
-      '<button class="btn sm pri" data-act="reset">Empezar mesa nueva</button></div></div>';
+      '<button class="btn sm pri" data-act="reset">Mesa nueva</button></div></div>';
   }
-  h += '<div class="panel help">' + (PLAIN
-    ? '<p>Pasale el link o el código de sala a la otra persona. Cada quien toca <b>Sentarme acá</b> y después cualquiera toca <b>Empezar a jugar</b>.</p><p>Dejen la página abierta en los dos celulares. Si uno se bloquea, al volver se reconecta solo.</p>'
-    : st.k === 'off'
-    ? '<p><b>No hay conexión con la mesa desde acá.</b> Para jugar en dos celulares, los dos tienen que abrir este link con la sesión iniciada en Claude, y quien creó la página tiene que compartirla con la otra persona.</p><p><button class="btn gold sm" data-act="mode" data-mode="hot">Jugar en un solo celular</button></p>'
-    : '<p>Abran este mismo link en los dos celulares. Cada quien toca <b>Sentarme acá</b> y después cualquiera toca <b>Empezar a jugar</b>.</p><p>Si el otro celular no aparece, revisá que tenga la sesión iniciada en Claude y acceso a esta página.</p>') + '</div>';
+  if (!PLAIN && st.k === 'off') h += '<div class="panel help"><p><b>Sin conexión con la mesa.</b> Los dos tienen que abrir este link con la sesión iniciada en Claude y la página compartida.</p><p><button class="btn gold sm" data-act="mode" data-mode="hot">Jugar en un solo celular</button></p></div>';
   if (renderLobby.h !== h) { el.innerHTML = h; renderLobby.h = h; }
 }
 
@@ -1240,39 +1219,27 @@ function renderGame(){
   const hot = U.mode === 'hot', hidden = hot && U.cover;
   const playing = S.ph === 'play';
   const myTurn = playing && S.turn === m && !hidden;
-  const hand = cards(S.h[m]);
+  const hand = cards(S.h[m]), oc = cnt(S.h[o]);
   const top = S.di.slice(-2), under = S.di.length >= 4 ? S.di.slice(-4, -2) : '';
   const fresh = S.ev.i !== U.lastEvDrawn; U.lastEvDrawn = S.ev.i;
-  const oppSt = U.mode === 'online' ? '<span class="dot ' + (oppHere() ? 'on' : 'off') + '"></span>' + (oppHere() ? 'en la mesa' : 'sin conexión')
-              : U.mode === 'bot' ? (playing && S.turn === o ? 'pensando…' : 'la máquina') : cnt(S.h[o]) === 1 ? '1 carta' : cnt(S.h[o]) + ' cartas';
+  const oppSt = U.mode === 'online' && !oppHere() ? '<span class="dot off"></span>sin conexión'
+    : S.called[o] && oc === 1 ? '¡Última!' : '';
   const canMove = playing && anyLegal(S, m);
   const stackable = S.pend > 0 && canMove;
-  const stuck = myTurn && hand.length === 1 && !isNum(hand[0]) && !S.pend;
-
-  let rib, ribCls = '';
-  if (S.ph === 'draft') rib = 'Eligiendo poderes';
-  else if (!playing) rib = 'Ronda terminada';
-  else if (myTurn && S.pend > 0) { rib = '¡Te tiraron +' + S.pend + '!'; ribCls = 'warn'; }
-  else if (myTurn) { rib = hot ? 'Juega ' + esc(nameOf(S, m)) : 'Tu turno'; ribCls = 'me'; }
-  else rib = 'Turno de ' + esc(nameOf(S, S.turn));
-  const tip = tipText(S, m, myTurn, canMove);
 
   let h = '<div class="bar"><button class="iconbtn" data-act="menu" aria-label="Menú">' + use('i-menu') + '</button>' +
-    '<div class="score chip" style="flex:1;justify-content:center"><span class="nm">' + esc(nameOf(S, m)) + '</span><b>' + S.wins[m] + ' – ' + S.wins[o] + '</b><span class="nm">' + esc(nameOf(S, o)) + '</span><span>· a ' + S.target + '</span></div>' +
+    '<div class="score chip"><span class="nm">' + esc(nameOf(S, m)) + '</span><b>' + S.wins[m] + ' – ' + S.wins[o] + '</b><span class="nm">' + esc(nameOf(S, o)) + '</span></div>' +
     '<button class="iconbtn" data-act="snd" aria-label="Sonido">' + use(P.snd ? 'i-snd' : 'i-mute') + '</button></div>';
 
   const opw = S.pw[o].concat(S.sos[o] === 1 ? ['sos'] : []);
-  h += '<div class="zone' + (playing && S.turn === o ? ' turn' : '') + '">' + avatar(S, o) + '<div class="id"><span class="nm">' + esc(nameOf(S, o)) + '</span><span class="st">' + oppSt +
-    (S.called[o] && cnt(S.h[o]) <= 2 ? ' · avisó última' : '') + '</span></div>' +
-    (S.pwOn && opw.length ? '<button class="opw" data-act="oppw" aria-label="Ver los poderes de ' + esc(nameOf(S, o)) + '">' + opw.map(k => pico(k, k !== 'sos' && S.used[o].includes(k) ? 'spent' : '')).join('') + '</button>' : '') +
-    (playing && S.peek === m && !hidden ? '<button class="btn sm gold" data-act="peek">Ver cartas</button>'
-      : '<div class="backs">' + backHTML().repeat(Math.min(cnt(S.h[o]), opw.length ? 4 : 12)) + '</div>') + '<span class="count">' + cnt(S.h[o]) + '</span></div>';
+  const spy = S.pwOn && playing && !hidden && has(S, m, 'catalejo');
+  h += '<div class="zone' + (playing && S.turn === o ? ' turn' : '') + '">' + avatar(S, o) + '<div class="id"><span class="nm">' + esc(nameOf(S, o)) + '</span>' + (oppSt ? '<span class="st">' + oppSt + '</span>' : '') + '</div>' +
+    (S.pwOn && opw.length ? '<button class="opw" data-act="oppw" aria-label="Poderes de ' + esc(nameOf(S, o)) + '">' + opw.map(k => pico(k, k !== 'sos' && S.used[o].includes(k) ? 'spent' : '')).join('') + '</button>' : '') +
+    (spy ? '<button class="iconbtn spy" data-act="peek" aria-label="Ver las cartas de ' + esc(nameOf(S, o)) + '">' + use('p-catalejo') + '</button>'
+      : '<div class="backs">' + backHTML().repeat(Math.min(oc, opw.length ? 4 : 12)) + '</div>') + '<span class="count">' + oc + '</span></div>';
 
-  h += '<div class="table"><div class="ribbon ' + ribCls + '">' + rib + (tip ? '<small>' + esc(tip) + '</small>' : '') + '</div><div class="piles">' +
-    '<div class="pile s-' + S.col + '">' + (under ? cardHTML(under, 'under') : '') + (top ? cardHTML(top, 'top' + (fresh ? ' slam' : '')) : '') + (S.pend ? '<span class="pend">+' + S.pend + '</span>' : '') + '</div></div>' +
-    '<div class="info"><span class="chip col s-' + S.col + '">' + use('i-' + S.col) + ' Color: ' + SUIT[S.col] + '</span><span class="chip">Ronda ' + S.rnd + '</span>' +
-    (playing && S.skip >= 0 ? '<span class="chip gold">' + esc(nameOf(S, S.skip)) + ' pierde un turno</span>' : '') + '</div>' +
-    '<div class="toast' + (U.why ? ' why' : '') + '">' + (U.why ? esc(U.why) : evText(S, hot ? -1 : m)) + '</div></div>';
+  h += '<div class="table"><div class="pile s-' + S.col + '">' + (under ? cardHTML(under, 'under') : '') + (top ? cardHTML(top, 'top' + (fresh ? ' slam' : '')) : '') + (S.pend ? '<span class="pend">+' + S.pend + '</span>' : '') + '</div>' +
+    '<div class="toast' + (U.why ? ' why' : '') + '">' + (U.why ? esc(U.why) : (playing && S.skip >= 0 ? '<span class="chip gold">' + esc(nameOf(S, S.skip)) + ' pierde ' + (S.skn === 2 ? '2 turnos' : '1 turno') + '</span> ' : '') + evText(S, hot ? -1 : m)) + '</div></div>';
 
   let acts = '';
   if (myTurn) {
@@ -1288,7 +1255,6 @@ function renderGame(){
       if (S.unc === m || (myTurn && hand.length === 2 && !S.called[m])) acts += '<button class="btn shout" data-act="call">¡ÚLTIMA!</button>';
       if (S.unc === o && Date.now() >= U.catchAt) acts += '<button class="btn catch" data-act="catch">¡Te pesqué!</button>';
     }
-    if (S.called[m] && hand.length <= 2 && S.unc !== m) acts += '<span class="chip">Última avisada</span>';
     if (S.pwOn && S.sos[m] === 1) acts += '<button class="btn gold' + (myTurn && !powWhy(S, m, 'sos') ? ' sosgo' : '') + '" data-act="pw" data-k="sos">' + pico('sos') + 'Salvavidas</button>';
   }
   h += '<div class="acts">' + acts + '</div>';
@@ -1298,13 +1264,13 @@ function renderGame(){
   if (S.pwOn && !hidden) {
     for (const k of S.pw[m]) {
       const used = S.used[m].includes(k);
-      const on = (k === 'libre' && S.free === m) || (k === 'doble' && S.skip === o) || (k === 'catalejo' && S.peek === m);
+      const on = (k === 'libre' && S.free === m) || (k === 'doble' && S.skip === o);
       const go = playing && !POW[k].pas && !used && !on && !powWhy(S, m, k) && (k === 'escudo' || !canMove);
-      pws += '<button class="pw' + (POW[k].pas ? ' pas' : '') + (used ? ' used' : '') + (on ? ' on' : '') + (go ? ' go' : '') + '" data-act="pw" data-k="' + k + '" aria-label="' + POW[k].n + (used ? ' (ya usado en esta ronda)' : on ? ' (activo)' : '') + '">' + pico(k) + '<span>' + POW[k].n + '</span></button>';
+      pws += '<button class="pw' + (POW[k].pas ? ' pas' : '') + (used ? ' used' : '') + (on ? ' on' : '') + (go ? ' go' : '') + '" data-act="pw" data-k="' + k + '" aria-label="' + POW[k].n + (used ? ', usado' : on ? ', activo' : '') + '">' + pico(k) + '<span>' + POW[k].n + '</span></button>';
     }
   }
   const grew = hand.length > U.handN; U.handN = hand.length;
-  h += '<div class="mine">' + (pws ? '<div class="pws">' + pws + '</div>' : '') +
+  h += '<div class="mine' + (myTurn ? ' turn' : '') + '">' + (pws ? '<div class="pws">' + pws + '</div>' : '') +
     '<div id="hand">' + (hidden ? backHTML().repeat(hand.length) : hand.map((c, i) => {
       const ok = myTurn && legal(S, m, i);
       return cardHTML(c, (myTurn ? (ok ? 'ok' : 'no') : '') + (grew && fresh && i === hand.length - 1 ? ' new' : '') + (U.shake === i ? ' shake' : ''), 'data-act="card" data-i="' + i + '"' + (ok ? '' : ' aria-disabled="true"'));
@@ -1330,106 +1296,102 @@ function layoutHand(){
 }
 
 function powSheet(S, m){
-  const w = U.pwi, o = other(m);
+  const w = U.pwi;
   if (w.k) {
-    const k = w.k, mineP = w.p === m, why = mineP ? powWhy(S, m, k) : '';
-    const active = mineP && !POW[k].pas;
+    const k = w.k, mineP = w.p === m, active = mineP && !POW[k].pas, why = active ? powWhy(S, m, k) : '';
+    const go = active && !why ? '<button class="btn pri" data-act="usepw" data-k="' + k + '">Usar</button>'
+      : mineP && k === 'catalejo' ? '<button class="btn pri" data-act="peek">Ver cartas</button>' : '';
     return '<div class="scrim"><div class="panel sheet"><div class="pwhead">' + pico(k, 'big') + '<div><h3>' + POW[k].n + '</h3><span class="tag">' + powTag(k) + '</span></div></div>' +
-      '<p>' + POW[k].d + '</p>' + (POW[k].tip ? '<p class="muted">' + POW[k].tip + '</p>' : '') +
-      (active && why ? '<p class="note">' + esc(why) + '</p>' : '') +
-      '<div class="row"><button class="btn" data-act="close">' + (active && !why ? 'Ahora no' : 'Cerrar') + '</button>' +
-      (active && !why ? '<button class="btn pri" data-act="usepw" data-k="' + k + '">Usar ahora</button>' : '') + '</div></div></div>';
+      '<p>' + POW[k].d + '</p>' + (why ? '<p class="note">' + esc(why) + '</p>' : '') +
+      '<div class="row"><button class="btn" data-act="close">Cerrar</button>' + go + '</div></div></div>';
   }
   const list = S.pw[w.p].concat(S.sos[w.p] === 1 ? ['sos'] : []);
   return '<div class="scrim"><div class="panel sheet"><h3>Poderes de ' + esc(nameOf(S, w.p)) + '</h3><div class="plist">' +
-    list.map(k => pico(k) + '<span><b>' + POW[k].n + '</b>' + (k !== 'sos' && S.used[w.p].includes(k) ? ' <small class="tag">ya lo usó en esta ronda</small>' : '') + '<br>' + POW[k].d + '</span>').join('') +
-    '</div><button class="btn pri" data-act="close">Entendido</button></div></div>';
+    list.map(k => pico(k) + '<span><b>' + POW[k].n + '</b>' + (k !== 'sos' && S.used[w.p].includes(k) ? ' <small class="tag">usado</small>' : '') + '<br>' + POW[k].d + '</span>').join('') +
+    '</div><button class="btn pri" data-act="close">Cerrar</button></div></div>';
+}
+/* A power drawn as a card: coloured top with the icon, name, what it does, how often. */
+function powCard(k, pressed, extra, still){
+  const tag = still ? 'div' : 'button';
+  return '<' + tag + ' class="pc' + (POW[k].pas ? ' pas' : '') + '"' + (still ? '' : ' data-act="sel" data-k="' + k + '" aria-pressed="' + !!pressed + '"') + '>' +
+    (extra ? '<i class="ex">Extra</i>' : '') + '<span class="top">' + use(POW[k].ic, '') + '</span><b>' + POW[k].n + '</b><span class="d">' + POW[k].d + '</span><small>' + powTag(k) + '</small></' + tag + '>';
 }
 function draftSheet(S, m){
   const o = other(m), hot = U.mode === 'hot';
-  if (hot && U.cover) return '<div class="scrim solid"><div class="sheet cover"><span class="kana">パワー</span><div class="big">Elige ' + esc(nameOf(S, m)) + '</div>' +
-    '<p>Pasale el celular. ' + esc(nameOf(S, o)) + ' no mira.</p>' +
-    '<button class="btn gold" data-act="uncover">Soy ' + esc(nameOf(S, m)) + ', elegir mi poder</button></div></div>';
-  if (S.pick[m]) return '<div class="scrim solid"><div class="panel sheet"><span class="kana" style="color:var(--farol)">パワー</span><h3>Elegiste ' + POW[S.pick[m]].n + '</h3>' +
-    '<div class="plist">' + pico(S.pick[m]) + '<span>' + POW[S.pick[m]].d + '</span></div>' +
-    '<p class="muted">Esperando a que ' + esc(nameOf(S, o)) + ' elija el suyo…</p></div></div>';
-  const mine = S.pw[m], first = !mine.length;
-  return '<div class="scrim solid"><div class="panel sheet"><span class="kana" style="color:var(--farol)">パワー · ラウンド ' + S.rnd + '</span><h3>' + (hot ? esc(nameOf(S, m)) + ', elegí un poder' : 'Elegí un poder') + '</h3>' +
-    '<p>' + (first ? 'Los poderes son ayudas especiales. En cada ronda sumás uno, hasta ' + MAXPW + '. Los dos eligen entre las mismas opciones.'
-                   : 'Sumás un poder más. Ya tenés: ' + mine.map(k => '<b>' + POW[k].n + '</b>').join(', ') + '.') + '</p>' +
-    '<div class="offer">' + S.offer.map((k, ix) => ix === 3 && S.ofx !== m ? '' :
-      '<button class="opt" data-act="sel" data-k="' + k + '" aria-pressed="' + (U.sel === k) + '">' + pico(k, 'big') + '<b>' + POW[k].n + '</b><span>' + POW[k].d + '</span>' +
-      '<small class="tag">' + powTag(k) + (ix === 3 ? ' · Opción extra por haber perdido la ronda' : '') + '</small></button>').join('') + '</div>' +
-    '<button class="btn pri" data-act="pick"' + (U.sel ? '' : ' disabled') + '>' + (U.sel ? 'Quedarme con ' + POW[U.sel].n : 'Tocá uno para elegirlo') + '</button></div></div>';
+  if (hot && U.cover) return '<div class="scrim solid"><div class="sheet cover"><div class="big">Elige ' + esc(nameOf(S, m)) + '</div>' +
+    '<button class="btn gold" data-act="uncover">Elegir poder</button></div></div>';
+  if (S.pick[m]) return '<div class="scrim solid"><div class="sheet draft"><div class="offer n1">' + powCard(S.pick[m], false, false, true) + '</div>' +
+    '<p>Esperando a ' + esc(nameOf(S, o)) + '…</p></div></div>';
+  const mine = S.pw[m], opts = S.offer.filter((k, ix) => ix < 3 || S.ofx === m);
+  return '<div class="scrim solid"><div class="sheet draft"><h3>Elegí un poder</h3>' +
+    (mine.length ? '<div class="have" role="img" aria-label="Ya tenés ' + mine.map(k => POW[k].n).join(', ') + '">' + mine.map(k => pico(k)).join('') + '</div>' : '') +
+    '<div class="offer n' + opts.length + '">' + opts.map((k, ix) => powCard(k, U.sel === k, ix === 3)).join('') + '</div>' +
+    '<button class="btn pri" data-act="pick"' + (U.sel ? '' : ' disabled') + '>Elegir</button></div></div>';
 }
 const STAKES = ['lava los platos', 'invita el helado', 'hace un masaje', 'prepara el desayuno', 'deja elegir la peli', 'saca la basura'];
 function renderOverlay(){
   const S = cur(), ov = $('#overlay'), m = Math.max(0, me()), o = other(m);
   let h = '';
   if (U.sheet === 'rules') h = sheetRules();
-  else if (U.sheet === 'intro') h = '<div class="scrim solid"><div class="panel sheet"><span class="kana" style="color:var(--farol)">はじめに</span><h3>Se aprende en un minuto</h3><ol class="steps">' +
-    '<li><b>Tirá una carta</b> del mismo color o del mismo número que la del centro. Las que podés tirar aparecen levantadas.</li>' +
-    '<li><b>Si ninguna combina, tocá Robar.</b></li>' +
-    '<li><b>Gana la ronda quien se queda sin cartas.</b> Cuando te quede una sola, tocá ¡ÚLTIMA!</li>' +
-    '<li><b>Poderes:</b> antes de cada ronda elegís una ayuda especial. Tocala durante el juego para leer qué hace.</li></ol>' +
-    '<p class="muted">El cartel de arriba siempre te dice qué hacer. Si tocás una carta que no va, el juego te explica por qué.</p>' +
-    '<div class="row"><button class="btn" data-act="rules">Ver todas las reglas</button><button class="btn pri" data-act="close">¡A jugar!</button></div></div></div>';
+  else if (U.sheet === 'intro') h = '<div class="scrim solid"><div class="panel sheet"><h3>Cómo se juega</h3><ol class="steps">' +
+    '<li>Tirá una carta del <b>mismo color o número</b> que la del centro.</li>' +
+    '<li>Si no tenés, tocá <b>Robar</b>.</li>' +
+    '<li>Gana quien se queda sin cartas. Cuando te quede una, tocá <b>¡ÚLTIMA!</b></li></ol>' +
+    '<div class="row"><button class="btn" data-act="rules">Reglas</button><button class="btn pri" data-act="close">Jugar</button></div></div></div>';
   else if (U.sheet === 'stake') {
     const now = U.screen === 'home' ? P.stake : S.stake;
-    h = '<div class="scrim"><form class="panel sheet" data-form="stake"><h3>¿Qué se juegan?</h3><p>Completá la frase. Al terminar la partida, el juego lo anuncia.</p>' +
+    h = '<div class="scrim"><form class="panel sheet" data-form="stake"><h3>¿Qué se juegan?</h3>' +
       '<div class="who"><label for="stakeIn">El que pierde…</label><input type="text" id="stakeIn" maxlength="40" autocomplete="off" value="' + esc(now) + '" placeholder="lava los platos"></div>' +
       '<div class="sugs">' + STAKES.map(t => '<button type="button" class="btn sm" data-act="sug" data-t="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>' +
       '<div class="row"><button type="button" class="btn" data-act="nostake">Sin prenda</button><button type="submit" class="btn pri">Guardar</button></div></form></div>';
   }
-  else if (U.sheet === 'p2') h = '<div class="scrim"><form class="panel sheet" data-form="p2"><h3>¿Con quién jugás?</h3><p>Van a pasarse este celular por turnos.</p>' +
-    '<div class="who"><label for="p2In">Nombre de la otra persona</label><input type="text" id="p2In" maxlength="14" autocomplete="off" value="' + esc(store.get('bp.p2') || '') + '" placeholder="Escribí su nombre"><span class="note">' + esc(U.note || '') + '</span></div>' +
-    '<div class="row"><button type="button" class="btn" data-act="close">Volver</button><button type="submit" class="btn pri">Empezar a jugar</button></div></form></div>';
-  else if (U.sheet === 'menu') h = '<div class="scrim"><div class="panel sheet"><h3>Pausa</h3>' + (S.stake ? '<p class="muted">En juego: ' + stakeText(S.stake).toLowerCase() + '.</p>' : '') + '<div class="row" style="flex-direction:column">' +
-    '<button class="btn" data-act="close">Seguir jugando</button><button class="btn" data-act="rules">Cómo se juega</button>' +
-    (U.mode === 'online' ? '<button class="btn" data-act="reset">Reiniciar la mesa para los dos</button>' : '') +
-    '<button class="btn" data-act="home">Salir al inicio</button></div></div></div>';
+  else if (U.sheet === 'p2') h = '<div class="scrim"><form class="panel sheet" data-form="p2"><h3>¿Con quién jugás?</h3>' +
+    '<div class="who"><input type="text" id="p2In" maxlength="14" autocomplete="off" aria-label="Su nombre" placeholder="Su nombre" value="' + esc(store.get('bp.p2') || '') + '"><span class="note">' + esc(U.note || '') + '</span></div>' +
+    '<div class="row"><button type="button" class="btn" data-act="close">Volver</button><button type="submit" class="btn pri">Jugar</button></div></form></div>';
+  else if (U.sheet === 'menu') h = '<div class="scrim"><div class="panel sheet"><h3>Pausa</h3><div class="row" style="flex-direction:column">' +
+    '<button class="btn" data-act="close">Seguir</button><button class="btn" data-act="rules">Reglas</button>' +
+    (U.mode === 'online' ? '<button class="btn" data-act="reset">Reiniciar la mesa</button>' : '') +
+    '<button class="btn" data-act="home">Salir</button></div></div></div>';
   else if (U.screen === 'play' && !$('#game').hidden) {
-    if (U.picking != null) h = '<div class="scrim"><div class="panel sheet"><h3>¿Qué color manda ahora?</h3><div class="colors">' +
-      SUITS.filter(s => U.picking !== 'pincel' || s !== S.col).map(s => '<button class="s-' + s + '" data-act="color" data-col="' + s + '">' + use('i-' + s, '') + SUIT[s] + '</button>').join('') +
+    if (U.picking != null) h = '<div class="scrim"><div class="panel sheet"><h3>Elegí el color</h3><div class="colors">' +
+      SUITS.map(s => '<button class="s-' + s + '" data-act="color" data-col="' + s + '">' + use('i-' + s, '') + SUIT[s] + '</button>').join('') +
       '</div><button class="btn sm" data-act="close">Cancelar</button></div></div>';
     else if (U.dbl != null && S.ph === 'play') {
       const hand = cards(S.h[m]), c = hand[U.dbl], ps = pairs(S, m, U.dbl);
       if (!c || !ps.length) U.dbl = null;
-      else h = '<div class="scrim"><div class="panel sheet"><h3>¿Una carta o las dos?</h3><p>Tenés otra carta con el mismo número: podés tirarlas juntas en un solo turno.</p><div class="dbl">' +
-        '<button class="opt2" data-act="dplay" data-j="">' + cardHTML(c) + '<span><b>Solo esta</b><small>Manda ' + SUIT[c[0]] + '</small></span></button>' +
-        ps.map(j => '<button class="opt2" data-act="dplay" data-j="' + j + '">' + cardHTML(c) + cardHTML(hand[j]) + '<span><b>Las dos juntas</b><small>Queda arriba la ' + SUIT_ADJ[hand[j][0]][1] + ': manda ' + SUIT[hand[j][0]] + '</small></span></button>').join('') +
+      else h = '<div class="scrim"><div class="panel sheet"><h3>¿Una o las dos?</h3><div class="dbl">' +
+        '<button class="opt2" data-act="dplay" data-j="">' + cardHTML(c) + '<span><b>Solo esta</b></span></button>' +
+        ps.map(j => '<button class="opt2" data-act="dplay" data-j="' + j + '">' + cardHTML(c) + cardHTML(hand[j]) + '<span><b>Las dos</b><small>Queda arriba ' + esc(cardName(hand[j])) + '</small></span></button>').join('') +
         '</div><button class="btn sm" data-act="close">Cancelar</button></div></div>';
     }
     if (h) { /* a choice is open */ }
     else if (U.pwi && S.ph === 'play') h = powSheet(S, m);
-    else if (U.peekOpen && S.ph === 'play' && S.peek === m) h = '<div class="scrim"><div class="panel sheet"><h3>Las cartas de ' + esc(nameOf(S, o)) + '</h3><div class="peek">' + cards(S.h[o]).map(c => cardHTML(c)).join('') +
-      '</div><p class="muted">Podés volver a mirarlas hasta que tires tu carta.</p><button class="btn pri" data-act="closepeek">Listo</button></div></div>';
+    else if (U.peekOpen && S.ph === 'play' && has(S, m, 'catalejo') && !(U.mode === 'hot' && U.cover)) h = '<div class="scrim"><div class="panel sheet"><h3>Cartas de ' + esc(nameOf(S, o)) + '</h3><div class="peek">' + cards(S.h[o]).map(c => cardHTML(c)).join('') +
+      '</div><button class="btn pri" data-act="closepeek">Cerrar</button></div></div>';
     else if (S.ph === 'round' || S.ph === 'match') {
       const w = S.rw < 0 ? 0 : S.rw, match = S.ph === 'match';
       const title = match ? '¡' + esc(nameOf(S, w)) + ' gana la partida!' : 'Ronda para ' + esc(nameOf(S, w));
       const canDeal = U.mode !== 'online' || me() >= 0;
       const hl = match ? histLine(S) : '';
       h = '<div class="scrim">' + (match ? '<div class="petals">' + Array.from({ length: 16 }, (_, i) => '<i style="left:' + ((i * 37) % 100) + '%;animation-duration:' + (3.2 + (i % 5) * .7) + 's;animation-delay:-' + (i % 7) * .6 + 's"></i>').join('') + '</div>' : '') +
-        '<div class="panel sheet"><span class="kana" style="color:var(--farol)">' + (match ? '優勝!' : 'ラウンド ' + S.rnd) + '</span><h3>' + title + '</h3>' +
-        '<p>Suma <b>' + S.rp + ' puntos</b> por las cartas que le quedaron a ' + esc(nameOf(S, other(w))) + '.</p>' +
-        '<div class="tally"><span class="h">Jugador</span><span class="h">Rondas</span><span class="h">Puntos</span>' +
-        [m, o].map(p => '<span>' + esc(nameOf(S, p)) + '</span><b>' + S.wins[p] + '</b><b>' + S.pts[p] + '</b>').join('') + '</div>' +
-        (S.stake ? (match ? '<p class="stakeline"><b>Prenda:</b> ' + esc(nameOf(S, other(w))) + ' ' + esc(S.stake) + '.</p>' : '<p class="muted">En juego: ' + stakeText(S.stake).toLowerCase() + '.</p>') : '') +
+        '<div class="panel sheet"><h3>' + title + '</h3>' +
+        '<div class="final"><span>' + esc(nameOf(S, m)) + '</span><b>' + S.wins[m] + ' – ' + S.wins[o] + '</b><span>' + esc(nameOf(S, o)) + '</span></div>' +
+        (S.stake && match ? '<p class="stakeline"><b>Prenda:</b> ' + esc(nameOf(S, other(w))) + ' ' + esc(S.stake) + '.</p>' : '') +
         (hl ? '<p class="muted">' + hl + '</p>' : '') +
-        (match && canDeal ? '<button class="btn sm" data-act="stake">' + (S.stake ? 'Cambiar la prenda para la revancha' : 'Agregar una prenda a la revancha') + '</button>' : '') +
+        (match && canDeal ? '<button class="btn sm" data-act="stake">' + (S.stake ? 'Cambiar prenda' : 'Agregar prenda') + '</button>' : '') +
         '<div class="row">' + (match ? '<button class="btn" data-act="home">Salir</button>' : '') +
         '<button class="btn pri" data-act="deal"' + (canDeal ? '' : ' disabled') + '>' + (match ? 'Revancha' : 'Siguiente ronda') + '</button></div></div></div>';
     }
     else if (S.ph === 'draft') h = draftSheet(S, m);
     else if (U.mode === 'hot' && U.cover && S.ph === 'play') {
       const prev = other(S.turn);
-      h = '<div class="scrim solid"><div class="sheet cover"><span class="kana">ターン</span><div class="big">Turno de ' + esc(nameOf(S, S.turn)) + '</div>' +
-        '<p>Pasale el celular. Nadie más mira.</p><p class="toast">' + evText(S, -1) + '</p>' +
+      h = '<div class="scrim solid"><div class="sheet cover"><div class="big">Turno de ' + esc(nameOf(S, S.turn)) + '</div>' +
+        '<p class="toast">' + evText(S, -1) + '</p>' +
         (S.unc === prev ? '<div class="row" style="justify-content:center"><button class="btn shout" data-act="call" data-p="' + prev + '">¡ÚLTIMA! (' + esc(nameOf(S, prev)) + ')</button><button class="btn catch" data-act="catch" data-p="' + S.turn + '">¡Te pesqué!</button></div>' : '') +
-        '<button class="btn gold" data-act="uncover">Soy ' + esc(nameOf(S, S.turn)) + ', mostrar mis cartas</button></div></div>';
+        '<button class="btn gold" data-act="uncover">Ver mis cartas</button></div></div>';
     }
   }
-  const kind = h.indexOf('class="offer"') > 0 ? 'offer' : '';
+  const kind = h.indexOf('class="offer n') > 0 ? 'offer' : '';
   if (renderOverlay.h !== h) {
     const same = kind && kind === renderOverlay.kind;       // only the selection changed: do not replay the entrance
     ov.innerHTML = h; renderOverlay.h = h;
@@ -1440,25 +1402,23 @@ function renderOverlay(){
 }
 function sheetRules(){
   const row = (c, t) => cardHTML(c) + '<span>' + t + '</span>';
-  return '<div class="scrim"><div class="panel sheet"><h3>Cómo se juega</h3><div class="rules">' +
-    '<ul><li>Cada quien arranca con 7 cartas. <b>Gana la ronda quien se queda sin cartas.</b></li>' +
-    '<li>En tu turno tirá una carta del <b>mismo color o del mismo número</b> que la de la mesa. Las que podés tirar aparecen levantadas.</li>' +
-    '<li>Si ninguna combina, tocá <b>Robar</b>. Si la que robaste sirve, podés tirarla o pasar.</li>' +
-    '<li><b>Dobles:</b> si tenés dos cartas con el mismo número, podés tirarlas juntas.</li>' +
-    '<li>Cuando te quede una sola carta, tocá <b>¡ÚLTIMA!</b> Si te pescan sin avisar, robás 2.</li>' +
-    '<li><b>No se puede terminar con una carta especial.</b> Si tu última carta es especial, te toca robar.</li>' +
-    '<li>Los +2 y +4 se acumulan: cualquier +2 o +4 responde a cualquier +2 o +4. Quien no responde roba todo lo acumulado y pierde el turno.</li>' +
-    '<li>Los puntos de la ronda son las cartas que le quedaron a la otra persona: los números valen lo que dicen, las especiales de color 20 y las negras 50.</li></ul>' +
-    '<div class="legend">' + row('mS', '<b>Salto.</b> La otra persona pierde el turno: jugás de nuevo.') + row('hR', '<b>Reversa.</b> Cambia el sentido. Entre dos, jugás de nuevo.') +
-    row('fD', '<b>+2.</b> La otra persona roba 2 y pierde el turno, salvo que responda con +2 o +4.') + row('wW', '<b>Comodín.</b> Va sobre cualquier carta y elegís el color.') +
-    row('wX', '<b>Comodín +4.</b> Elegís el color y la otra persona roba 4, salvo que responda.') + '</div>' +
-    '<h4>Poderes</h4><ul><li>Antes de cada ronda aparecen 3 poderes, <b>los mismos para los dos</b>, y cada quien se queda con uno. Se acumulan hasta ' + MAXPW + '.</li>' +
-    '<li>Quien perdió la ronda anterior ve una opción extra.</li>' +
-    '<li>Los amarillos se tocan para usarlos, una vez por ronda y en tu turno. Los verdes funcionan solos.</li>' +
-    '<li>Si juntás ' + SOS_AT + ' cartas, recibís un <b>Salvavidas</b> para esa ronda.</li>' +
-    '<li>Se puede jugar sin poderes: se elige antes de empezar.</li></ul>' +
+  return '<div class="scrim"><div class="panel sheet"><h3>Reglas</h3><div class="rules">' +
+    '<ul><li>Arrancan con 7 cartas. <b>Gana la ronda quien se queda sin cartas.</b></li>' +
+    '<li>Tirá una carta del <b>mismo color o número</b> que la del centro. Si no tenés, robá.</li>' +
+    '<li>Dos cartas con el mismo número se pueden tirar juntas.</li>' +
+    '<li>Con una sola carta, tocá <b>¡ÚLTIMA!</b> Si te pescan sin avisar, robás 2.</li>' +
+    '<li>No se termina con una carta especial.</li>' +
+    '<li>Los +2 y +4 se acumulan: se responden con otro +2 o +4.</li>' +
+    '</ul>' +
+    '<div class="legend">' + row('mS', '<b>Salto.</b> Jugás de nuevo.') + row('hR', '<b>Reversa.</b> Entre dos, jugás de nuevo.') +
+    row('fD', '<b>+2.</b> Tu rival roba 2 y pierde el turno.') + row('wW', '<b>Comodín.</b> Elegís el color.') +
+    row('wX', '<b>Comodín +4.</b> Elegís el color y tu rival roba 4.') + '</div>' +
+    '<h4>Poderes</h4><ul><li>Antes de cada ronda eligen uno entre los mismos 3. Se acumulan hasta ' + MAXPW + '.</li>' +
+    '<li>Quien perdió la ronda anterior ve uno extra.</li>' +
+    '<li>Amarillos: 1 uso por ronda, en tu turno. Verdes: siempre activos.</li>' +
+    '<li>Con ' + SOS_AT + ' cartas recibís un <b>Salvavidas</b>.</li></ul>' +
     '<div class="plist">' + PKEYS.concat(['sos']).map(k => pico(k) + '<span><b>' + POW[k].n + '.</b> ' + POW[k].d + '</span>').join('') + '</div></div>' +
-    '<button class="btn pri" data-act="close">Entendido</button></div></div>';
+    '<button class="btn pri" data-act="close">Cerrar</button></div></div>';
 }
 
 /* ================= input ================= */
@@ -1500,7 +1460,7 @@ document.addEventListener('click', ev => {
     case 'resume': { const sv = savedLocal(); if (sv) { L = sv.L; U.mode = sv.mode; U.screen = 'play'; U.seen = L.ev.i; U.viewAs = L.ph === 'draft' ? (L.pick[L.first] ? other(L.first) : L.first) : L.turn; U.cover = sv.mode === 'hot' && (L.ph === 'play' || L.ph === 'draft'); if (sv.mode === 'bot') botPlan(L); render(); } break; }
     case 'mode':
       saveName();
-      if (!P.name.trim()) { U.screen = 'home'; U.sheet = null; render(); const e = $('#nameErr'), i = $('#nameIn'); e.textContent = 'Escribí tu nombre para poder jugar.'; i.scrollIntoView({ block: 'center' }); i.focus(); break; }
+      if (!P.name.trim()) { U.screen = 'home'; U.sheet = null; render(); const e = $('#nameErr'), i = $('#nameIn'); e.textContent = 'Escribí tu nombre.'; i.scrollIntoView({ block: 'center' }); i.focus(); break; }
       $('#nameErr').textContent = '';
       if (b.dataset.mode === 'online') { U.mode = 'online'; U.screen = 'play'; U.sheet = null; U.seen = O.ev.i; U.handN = 0; U.sel = ''; intro(); render(); }
       else if (b.dataset.mode === 'hot') { U.sheet = 'p2'; render(); }
@@ -1517,7 +1477,7 @@ document.addEventListener('click', ev => {
       if (navigator.share) { navigator.share({ title: 'Botica Pirata', text: 'Entrá a mi sala de Botica Pirata', url: shareUrl() }).catch(() => {}); break; }
       /* falls through */
     case 'copy':
-      Promise.resolve().then(() => navigator.clipboard.writeText(shareUrl())).then(() => note('Link copiado.'), () => note('No se pudo copiar: mantené apretado el link de abajo.'));
+      Promise.resolve().then(() => navigator.clipboard.writeText(shareUrl())).then(() => note('Link copiado.'), () => note('No se pudo copiar. Mantené apretado el link.'));
       break;
     case 'deal': U.sel = ''; act({ t: 'deal' }); break;
     case 'sel': U.sel = b.dataset.k; render(); break;
@@ -1529,12 +1489,11 @@ document.addEventListener('click', ev => {
     case 'uncover': U.cover = false; render(); break;
     case 'pw': U.pwi = { p: Math.max(0, me()), k: b.dataset.k }; render(); break;
     case 'oppw': U.pwi = { p: other(Math.max(0, me())), k: '' }; render(); break;
-    case 'peek': U.peekOpen = true; render(); break;
+    case 'peek': U.pwi = null; U.peekOpen = true; render(); break;
     case 'closepeek': U.peekOpen = false; render(); break;
     case 'usepw': {
       const k = b.dataset.k; U.pwi = null;
-      if (k === 'pincel') { U.picking = 'pincel'; render(); }
-      else if (!act({ t: 'pow', k })) render();
+      if (!act({ t: 'pow', k })) render();
       break;
     }
     case 'card': {
@@ -1549,8 +1508,7 @@ document.addEventListener('click', ev => {
     case 'dplay': { const i = U.dbl; U.dbl = null; if (i == null || !act(b.dataset.j === '' ? { t: 'play', i } : { t: 'play', i, j: +b.dataset.j })) render(); break; }
     case 'color': {
       const i = U.picking; U.picking = null;
-      if (i === 'pincel') { if (!act({ t: 'pow', k: 'pincel', col: b.dataset.col })) render(); }
-      else if (i != null) { if (!act({ t: 'play', i, col: b.dataset.col })) render(); }
+      if (i != null) { if (!act({ t: 'play', i, col: b.dataset.col })) render(); }
       break;
     }
   }
@@ -1560,12 +1518,12 @@ document.addEventListener('submit', ev => {
   ev.preventDefault();
   if (ev.target.dataset.form === 'join') {
     const m = (($('#codeIn') || {}).value || '').trim().match(CODE_RE);
-    if (m) { U.note = ''; setRoom(m[1]); render(); } else note('El código tiene 5 letras o números, por ejemplo K7MQ2.');
+    if (m) { U.note = ''; setRoom(m[1]); render(); } else note('El código tiene 5 letras o números.');
   }
   if (ev.target.dataset.form === 'stake') setStake(($('#stakeIn') || {}).value);
   if (ev.target.dataset.form === 'p2') {
     const v = (($('#p2In') || {}).value || '').trim();
-    if (!v) { U.note = 'Escribí el nombre de la otra persona.'; renderOverlay.h = ''; render(); const i = $('#p2In'); if (i) i.focus(); return; }
+    if (!v) { U.note = 'Escribí su nombre.'; renderOverlay.h = ''; render(); const i = $('#p2In'); if (i) i.focus(); return; }
     U.note = ''; store.set('bp.p2', v.slice(0, 14)); startLocal('hot', v); intro(); render();
   }
 });
